@@ -13,5 +13,5 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy the application code.
 COPY . .
 
-# Apply database migrations, then start the API with uvicorn (the ASGI server that runs FastAPI).
-CMD ["sh", "-c", "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
+# Apply database migrations, seed demo data if empty, then start the API with uvicorn.
+CMD ["sh", "-c", "alembic upgrade head && python -m app.seed && uvicorn app.main:app --host 0.0.0.0 --port 8000"]
