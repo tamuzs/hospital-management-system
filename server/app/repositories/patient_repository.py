@@ -11,6 +11,7 @@ class PatientRepository:
         self.session = session
 
     def list_with_last_vitals(self) -> list[tuple[Patient, datetime | None]]:
+        # Correlated subquery: for each patient row, the newest recorded_at of that patient's vitals.
         last_vitals_at = (
             select(func.max(Vitals.recorded_at))
             .where(Vitals.patient_id == Patient.id)

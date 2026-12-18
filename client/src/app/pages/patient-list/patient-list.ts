@@ -12,6 +12,7 @@ import { WARD_LABELS } from '../../enums/ward';
 import { WardGroup } from '../../models/patient';
 import { PatientService } from '../../services/patient.service';
 
+// The list endpoint is slow on purpose; after 15s we stop waiting and show an error with "Try again".
 const REQUEST_TIMEOUT_MS = 15000;
 
 @Component({

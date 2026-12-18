@@ -1,5 +1,10 @@
 <mat-toolbar>
   <a routerLink="/" class="title">Hospital Management System</a>
+  <span class="spacer"></span>
+  @if (authService.currentStaff(); as staff) {
+    <span>{{ staff.username }} ({{ staff.role }})</span>
+    <button mat-button (click)="logout()">Log out</button>
+  }
 </mat-toolbar>
 
 <main>

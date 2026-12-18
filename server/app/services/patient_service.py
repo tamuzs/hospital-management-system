@@ -12,6 +12,7 @@ class PatientService:
         self.repository = repository
 
     def list_by_ward(self) -> list[WardGroup]:
+        # Deliberate delay required by the assignment (simulates a slow overview query).
         time.sleep(PATIENT_LIST_DELAY_SECONDS)
 
         groups: dict[Ward, list[PatientListItem]] = {}

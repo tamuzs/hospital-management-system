@@ -3,6 +3,7 @@ import logging
 from datetime import UTC, datetime
 
 
+# Every log line is one JSON object (time, level, message + the "context" dict) so ops tools can search it.
 class JsonFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         entry = {

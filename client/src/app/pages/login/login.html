@@ -1,0 +1,21 @@
+<mat-card>
+  <mat-card-header>
+    <mat-card-title>Log in</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    <mat-form-field appearance="outline">
+      <mat-label>Staff member</mat-label>
+      <mat-select [(value)]="selectedUsername">
+        @for (staff of staffList(); track staff.id) {
+          <mat-option [value]="staff.username">{{ staff.username }} ({{ staff.role }})</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    @if (error()) {
+      <p class="error">{{ error() }}</p>
+    }
+  </mat-card-content>
+  <mat-card-actions>
+    <button mat-flat-button [disabled]="!selectedUsername()" (click)="login()">Log in</button>
+  </mat-card-actions>
+</mat-card>
