@@ -1,11 +1,16 @@
 from datetime import datetime
 
+from pydantic import Field
+
 from app.schemas.base import CamelModel
 
 
-class VitalsDTO(CamelModel):
-    heart_rate: int
-    bp_systolic: int
-    bp_diastolic: int
-    temperature: float
+class NewVitalsDTO(CamelModel):
+    heart_rate: int = Field(ge=20, le=250)
+    bp_systolic: int = Field(ge=50, le=250)
+    bp_diastolic: int = Field(ge=30, le=150)
+    temperature: float = Field(ge=30, le=45)
+
+
+class VitalsDTO(NewVitalsDTO):
     recorded_at: datetime

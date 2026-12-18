@@ -1,25 +1,35 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { MatDialog } from '@angular/material/dialog';
 import { MatListModule } from '@angular/material/list';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
+import { VitalsDialog } from '../../components/vitals-dialog/vitals-dialog';
 import { HEALTH_PLAN_LABELS } from '../../enums/health-plan';
+import { Role } from '../../enums/role';
 import { SEX_LABELS } from '../../enums/sex';
 import { WARD_LABELS } from '../../enums/ward';
 import { PatientDetail } from '../../models/patient';
+import { NewVitals } from '../../models/vitals';
+import { AuthService } from '../../services/auth.service';
 import { PatientService } from '../../services/patient.service';
+import { VitalsService } from '../../services/vitals.service';
 
 @Component({
-  selector: 'app-patient-detail',
   imports: [DatePipe, RouterLink, MatButtonModule, MatCardModule, MatListModule, MatProgressBarModule],
   templateUrl: './patient-detail.html',
   styleUrl: './patient-detail.scss',
 })
 export class PatientDetailPage {
   private patientService = inject(PatientService);
+  private authService = inject(AuthService);
+  private vitalsService = inject(VitalsService);
+  private dialog = inject(MatDialog);
+  private snackBar = inject(MatSnackBar);
   // The patient id comes from the URL: /patients/:id
   private patientId = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
 
@@ -29,6 +39,9 @@ export class PatientDetailPage {
   protected patient = signal<PatientDetail | null>(null);
   protected loading = signal(false);
   protected error = signal('');
+
+  // Buttons are shown only to roles the server allows (the server still checks every request).
+  protected canAddVitals = computed(() => this.authService.hasRole(Role.DOCTOR, Role.NURSE));
 
   constructor() {
     this.load();
@@ -48,5 +61,23 @@ export class PatientDetailPage {
         this.loading.set(false);
       },
     });
+  }
+
+  protected openVitalsDialog(): void {
+    this.dialog
+      .open(VitalsDialog)
+      .afterClosed()
+      .subscribe((vitals: NewVitals | undefined) => {
+        if (!vitals) {
+          return;
+        }
+        this.vitalsService.addVitals(this.patientId, vitals).subscribe({
+          next: () => {
+            this.snackBar.open('Vitals saved', undefined, { duration: 3000 });
+            this.load();
+          },
+          error: () => this.snackBar.open('Could not save vitals', undefined, { duration: 3000 }),
+        });
+      });
   }
 }

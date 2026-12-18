@@ -15,7 +15,6 @@ import { PatientService } from '../../services/patient.service';
 const REQUEST_TIMEOUT_MS = 15000;
 
 @Component({
-  selector: 'app-patient-list',
   imports: [DatePipe, RouterLink, MatButtonModule, MatCardModule, MatExpansionModule, MatListModule, MatProgressBarModule],
   templateUrl: './patient-list.html',
   styleUrl: './patient-list.scss',

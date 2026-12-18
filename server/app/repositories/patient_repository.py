@@ -6,6 +6,10 @@ from sqlalchemy.orm import Session
 from app.models import Patient, Vitals
 
 
+# Database access for a patient and everything that belongs to them (vitals, medications, timeline events).
+# Those only exist as part of a patient, and each action changes the patient's data and adds to their timeline,
+# so services add them through the patient (patient.vitals.append(...)) and save() commits it all in one transaction.
+# That's why VitalsService, MedicationService etc. all use this repository instead of one repository per table.
 class PatientRepository:
     def __init__(self, session: Session):
         self.session = session
@@ -22,3 +26,7 @@ class PatientRepository:
 
     def get_by_id(self, patient_id: int) -> Patient | None:
         return self.session.get(Patient, patient_id)
+
+    def save(self, patient: Patient) -> None:
+        self.session.add(patient)
+        self.session.commit()

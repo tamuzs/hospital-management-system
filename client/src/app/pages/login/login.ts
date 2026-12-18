@@ -8,7 +8,6 @@ import { Staff } from '../../models/staff';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
-  selector: 'app-login',
   imports: [MatButtonModule, MatCardModule, MatSelectModule],
   templateUrl: './login.html',
   styleUrl: './login.scss',

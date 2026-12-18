@@ -45,6 +45,11 @@
           <p>No vitals recorded yet.</p>
         }
       </mat-card-content>
+      @if (canAddVitals()) {
+        <mat-card-actions>
+          <button mat-stroked-button (click)="openVitalsDialog()">Update vitals</button>
+        </mat-card-actions>
+      }
     </mat-card>
   </div>
 
