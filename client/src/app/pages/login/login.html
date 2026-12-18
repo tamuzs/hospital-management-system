@@ -5,6 +5,7 @@
   <mat-card-content>
     <mat-form-field appearance="outline">
       <mat-label>Staff member</mat-label>
+      <!-- [(value)] = two-way binding: choosing an option updates selectedUsername for you (like calling selectedUsername.set(...)), and changing selectedUsername updates the selected option -->
       <mat-select [(value)]="selectedUsername">
         @for (staff of staffList(); track staff.id) {
           <mat-option [value]="staff.username">{{ staff.username }} ({{ staff.role }})</mat-option>

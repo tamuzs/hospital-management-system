@@ -10,6 +10,12 @@ from app.enums.role import Role
 from app.models import Staff
 from app.schemas.staff import StaffTokenDTO
 
+# How the JWT works:
+# 1. Login: create_token puts the needed staff details and an expiry in the token
+#    and signs it with AUTH_SECRET_KEY. The client stores it and sends it on every request.
+# 2. Each request: get_current_staff checks the signature and expiry. If anyone changed the content
+#    (e.g. role "nurse" -> "doctor"), the signature no longer matches -> 401.
+# 3. The content is readable by anyone (only signed, not encrypted), the token itself says who you are.
 TOKEN_ALGORITHM = "HS256"
 TOKEN_EXPIRE_HOURS = 8
 
@@ -17,7 +23,6 @@ logger = logging.getLogger("auth")
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
-# Creates a JWT signed with AUTH_SECRET_KEY; changing its content breaks the signature.
 def create_token(staff: Staff) -> str:
     payload = {
         "sub": str(staff.id),
@@ -28,7 +33,6 @@ def create_token(staff: Staff) -> str:
     return jwt.encode(payload, settings.auth_secret_key, algorithm=TOKEN_ALGORITHM)
 
 
-# Dependency: reads "Authorization: Bearer <token>", verifies it, returns who is logged in (401 if not).
 def get_current_staff(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
 ) -> StaffTokenDTO:

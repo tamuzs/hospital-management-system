@@ -11,7 +11,7 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const router = inject(Router);
   const token = authService.getToken();
 
-  // Requests are immutable: clone() makes a copy with the extra header.
+  // Requests can't be changed, so clone() creates a copy with the token header added
   const authorizedRequest = token
     ? request.clone({ setHeaders: { Authorization: `Bearer ${token}` } })
     : request;

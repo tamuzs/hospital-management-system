@@ -1,5 +1,6 @@
 <h1>Patients</h1>
 
+<!-- The long message only shows on the first load; afterwards the saved list stays visible while it refreshes. -->
 @if (loading()) {
   <mat-progress-bar mode="indeterminate" />
   @if (groups().length === 0) {
