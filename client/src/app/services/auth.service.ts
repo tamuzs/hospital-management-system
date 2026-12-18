@@ -4,6 +4,7 @@ import { Observable, tap } from 'rxjs';
 
 import { Role } from '../enums/role';
 import { LoginResponse, Staff } from '../models/staff';
+import { PatientService } from './patient.service';
 
 const TOKEN_KEY = 'token';
 const STAFF_KEY = 'staff';
@@ -12,6 +13,7 @@ const STAFF_KEY = 'staff';
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private http = inject(HttpClient);
+  private patientService = inject(PatientService);
 
   readonly currentStaff = signal<Staff | null>(JSON.parse(localStorage.getItem(STAFF_KEY) ?? 'null'));
   readonly isLoggedIn = computed(() => this.currentStaff() !== null);
@@ -35,6 +37,7 @@ export class AuthService {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(STAFF_KEY);
     this.currentStaff.set(null);
+    this.patientService.wardGroups.set([]);
   }
 
   getToken(): string | null {

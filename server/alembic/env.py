@@ -1,6 +1,5 @@
-from alembic import context
-
 import app.models  # noqa: F401
+from alembic import context
 from app.core.base import Base
 from app.core.database import engine
 

@@ -4,8 +4,8 @@ from datetime import date
 from app.enums.ward import Ward
 from app.repositories.patient_repository import PatientRepository
 from app.schemas.patient import PatientDetailDTO, PatientListItemDTO
-from app.schemas.ward_group import WardGroupDTO
 from app.schemas.timeline_event import TimelineEventDTO
+from app.schemas.ward_group import WardGroupDTO
 
 PATIENT_LIST_DELAY_SECONDS = 3
 
