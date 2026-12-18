@@ -1,7 +1,8 @@
 # Hospital management system — runs the whole stack with one command:
 #   docker compose up --build
 #
-# Then open http://localhost:4200 (app) or http://localhost:8000/docs (API docs).
+# Then open http://localhost:4200 (app), http://localhost:8000/docs (API docs)
+# or http://localhost:5050 (pgAdmin).
 
 services:
   # PostgreSQL database.
@@ -17,6 +18,17 @@ services:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
       retries: 10
+
+  # pgAdmin: web UI for browsing the database.
+  pgadmin:
+    image: dpage/pgadmin4
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
+    depends_on:
+      - db
+    ports:
+      - "5050:80"
 
   # FastAPI backend.
   server:
