@@ -1,0 +1,18 @@
+:host {
+  display: block;
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.hint {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.error {
+  margin-bottom: 16px;
+}
+
+mat-nav-list {
+  --mat-list-active-indicator-shape: 10px;
+}

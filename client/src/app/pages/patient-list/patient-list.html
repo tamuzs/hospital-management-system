@@ -1,0 +1,34 @@
+<h1>Patients</h1>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+  <p class="hint">Loading patients, this can take a few seconds…</p>
+}
+
+@if (error()) {
+  <mat-card class="error">
+    <mat-card-content>Could not load patients. The server may be slow or unavailable.</mat-card-content>
+    <mat-card-actions>
+      <button mat-flat-button (click)="load()">Try again</button>
+    </mat-card-actions>
+  </mat-card>
+}
+
+<mat-accordion multi>
+  @for (group of groups(); track group.ward) {
+    <mat-expansion-panel expanded>
+      <mat-expansion-panel-header>
+        <mat-panel-title>{{ wardLabels[group.ward] }} ({{ group.patients.length }})</mat-panel-title>
+      </mat-expansion-panel-header>
+      <mat-nav-list>
+        @for (patient of group.patients; track patient.id) {
+          <a mat-list-item [routerLink]="['/patients', patient.id]">
+            <span matListItemTitle>{{ patient.firstName }} {{ patient.lastName }}</span>
+            <span matListItemLine>ID: {{ patient.id }} · {{ patient.diagnosis }}</span>
+            <span matListItemLine>Last vitals: {{ patient.lastVitalsAt ? (patient.lastVitalsAt | date: 'dd/MM HH:mm') : 'none' }}</span>
+          </a>
+        }
+      </mat-nav-list>
+    </mat-expansion-panel>
+  }
+</mat-accordion>
