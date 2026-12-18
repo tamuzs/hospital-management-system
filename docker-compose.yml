@@ -1,0 +1,2 @@
+# Services: postgres, server, client — written in the Docker setup step.
+services: {}
