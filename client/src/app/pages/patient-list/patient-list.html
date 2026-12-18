@@ -18,7 +18,7 @@
 
 <mat-accordion multi>
   @for (group of groups(); track group.ward) {
-    <mat-expansion-panel expanded>
+    <mat-expansion-panel>
       <mat-expansion-panel-header>
         <mat-panel-title>{{ wardLabels[group.ward] }} ({{ group.patients.length }})</mat-panel-title>
       </mat-expansion-panel-header>
@@ -29,6 +29,8 @@
             <span matListItemLine>ID: {{ patient.id }} · {{ patient.diagnosis }}</span>
             <span matListItemLine>Last vitals: {{ patient.lastVitalsAt ? (patient.lastVitalsAt | date: 'dd/MM HH:mm') : 'none' }}</span>
           </a>
+        } @empty {
+          <p class="hint">No patients in this ward.</p>
         }
       </mat-nav-list>
     </mat-expansion-panel>

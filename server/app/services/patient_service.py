@@ -35,7 +35,7 @@ class PatientService:
             )
             groups.setdefault(patient.ward, []).append(item)
 
-        return [WardGroupDTO(ward=ward, patients=groups[ward]) for ward in Ward if ward in groups]
+        return [WardGroupDTO(ward=ward, patients=groups.get(ward, [])) for ward in Ward]
 
     def get_detail(self, patient_id: int) -> PatientDetailDTO | None:
         patient = self.repository.get_by_id(patient_id)
