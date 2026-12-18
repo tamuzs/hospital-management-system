@@ -2,7 +2,7 @@ import logging
 
 from app.core.authentication import create_token
 from app.repositories.staff_repository import StaffRepository
-from app.schemas.auth import LoginResponse
+from app.schemas.auth import LoginResponseDTO
 from app.schemas.staff import StaffTokenDTO
 
 logger = logging.getLogger("auth")
@@ -12,7 +12,7 @@ class AuthService:
     def __init__(self, repository: StaffRepository):
         self.repository = repository
 
-    def login(self, username: str) -> LoginResponse | None:
+    def login(self, username: str) -> LoginResponseDTO | None:
         staff = self.repository.get_by_username(username)
         if staff is None:
             logger.warning(
@@ -33,4 +33,4 @@ class AuthService:
                 }
             },
         )
-        return LoginResponse(token=create_token(staff), staff=StaffTokenDTO.model_validate(staff))
+        return LoginResponseDTO(token=create_token(staff), staff=StaffTokenDTO.model_validate(staff))

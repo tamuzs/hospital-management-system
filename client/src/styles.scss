@@ -31,3 +31,15 @@ body {
 .spacer {
   flex: 1;
 }
+
+// Layout: the toolbar stays at the top, only <main> below it scrolls.
+app-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+main {
+  flex: 1;
+  overflow-y: auto;
+}

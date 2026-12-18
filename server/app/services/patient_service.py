@@ -1,23 +1,31 @@
 import time
+from datetime import date
 
 from app.enums.ward import Ward
 from app.repositories.patient_repository import PatientRepository
-from app.schemas.patient import PatientListItem, WardGroup
+from app.schemas.patient import PatientDetailDTO, PatientListItemDTO
+from app.schemas.ward_group import WardGroupDTO
+from app.schemas.timeline_event import TimelineEventDTO
 
 PATIENT_LIST_DELAY_SECONDS = 3
+
+
+def calculate_age(birth_date: date, today: date) -> int:
+    had_birthday_this_year = (today.month, today.day) >= (birth_date.month, birth_date.day)
+    return today.year - birth_date.year - (0 if had_birthday_this_year else 1)
 
 
 class PatientService:
     def __init__(self, repository: PatientRepository):
         self.repository = repository
 
-    def list_by_ward(self) -> list[WardGroup]:
+    def list_by_ward(self) -> list[WardGroupDTO]:
         # Deliberate delay required by the assignment (simulates a slow overview query).
         time.sleep(PATIENT_LIST_DELAY_SECONDS)
 
-        groups: dict[Ward, list[PatientListItem]] = {}
+        groups: dict[Ward, list[PatientListItemDTO]] = {}
         for patient, last_vitals_at in self.repository.list_with_last_vitals():
-            item = PatientListItem(
+            item = PatientListItemDTO(
                 id=patient.id,
                 first_name=patient.first_name,
                 last_name=patient.last_name,
@@ -27,4 +35,37 @@ class PatientService:
             )
             groups.setdefault(patient.ward, []).append(item)
 
-        return [WardGroup(ward=ward, patients=groups[ward]) for ward in Ward if ward in groups]
+        return [WardGroupDTO(ward=ward, patients=groups[ward]) for ward in Ward if ward in groups]
+
+    def get_detail(self, patient_id: int) -> PatientDetailDTO | None:
+        patient = self.repository.get_by_id(patient_id)
+        if patient is None:
+            return None
+
+        latest_vitals = max(patient.vitals, key=lambda vitals: vitals.recorded_at, default=None)
+        timeline = sorted(patient.timeline_events, key=lambda event: event.created_at, reverse=True)
+
+        return PatientDetailDTO(
+            id=patient.id,
+            national_id=patient.national_id,
+            first_name=patient.first_name,
+            last_name=patient.last_name,
+            sex=patient.sex,
+            birth_date=patient.birth_date,
+            age=calculate_age(patient.birth_date, date.today()),
+            health_plan=patient.health_plan,
+            ward=patient.ward,
+            diagnosis=patient.diagnosis,
+            medications=patient.medications,
+            latest_vitals=latest_vitals,
+            timeline=[
+                TimelineEventDTO(
+                    id=event.id,
+                    type=event.type,
+                    description=event.description,
+                    staff_username=event.staff.username,
+                    created_at=event.created_at,
+                )
+                for event in timeline
+            ],
+        )

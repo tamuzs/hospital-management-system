@@ -2,10 +2,10 @@ from app.schemas.base import CamelModel
 from app.schemas.staff import StaffTokenDTO
 
 
-class LoginRequest(CamelModel):
+class LoginRequestDTO(CamelModel):
     username: str
 
 
-class LoginResponse(CamelModel):
+class LoginResponseDTO(CamelModel):
     token: str
     staff: StaffTokenDTO

@@ -9,7 +9,6 @@ import { RouterLink } from '@angular/router';
 import { timeout } from 'rxjs';
 
 import { WARD_LABELS } from '../../enums/ward';
-import { WardGroup } from '../../models/patient';
 import { PatientService } from '../../services/patient.service';
 
 // The list endpoint is slow on purpose; after 15s we stop waiting and show an error with "Try again".
@@ -25,7 +24,7 @@ export class PatientList {
   private patientService = inject(PatientService);
 
   protected readonly wardLabels = WARD_LABELS;
-  protected groups = signal<WardGroup[]>([]);
+  protected groups = this.patientService.wardGroups;
   protected loading = signal(false);
   protected error = signal(false);
 
@@ -41,10 +40,7 @@ export class PatientList {
       .getPatientsByWard()
       .pipe(timeout(REQUEST_TIMEOUT_MS))
       .subscribe({
-        next: (groups) => {
-          this.groups.set(groups);
-          this.loading.set(false);
-        },
+        next: () => this.loading.set(false),
         error: () => {
           this.error.set(true);
           this.loading.set(false);

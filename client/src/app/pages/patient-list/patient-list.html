@@ -2,7 +2,9 @@
 
 @if (loading()) {
   <mat-progress-bar mode="indeterminate" />
-  <p class="hint">Loading patients, this can take a few seconds…</p>
+  @if (groups().length === 0) {
+    <p class="hint">Loading patients, this can take a few seconds…</p>
+  }
 }
 
 @if (error()) {

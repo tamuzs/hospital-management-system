@@ -19,3 +19,6 @@ class PatientRepository:
         )
         query = select(Patient, last_vitals_at).order_by(Patient.last_name, Patient.first_name)
         return [(patient, last_vitals_at) for patient, last_vitals_at in self.session.execute(query)]
+
+    def get_by_id(self, patient_id: int) -> Patient | None:
+        return self.session.get(Patient, patient_id)
