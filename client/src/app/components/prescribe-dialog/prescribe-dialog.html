@@ -1,0 +1,15 @@
+<h2 mat-dialog-title>Prescribe medication</h2>
+
+<mat-dialog-content>
+  <form [formGroup]="form">
+    <mat-form-field>
+      <mat-label>Medication</mat-label>
+      <input matInput formControlName="name" />
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Cancel</button>
+  <button mat-flat-button [disabled]="form.invalid" [mat-dialog-close]="form.getRawValue()">Prescribe</button>
+</mat-dialog-actions>

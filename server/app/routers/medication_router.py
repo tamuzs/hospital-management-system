@@ -1,0 +1,48 @@
+import logging
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
+
+from app.core.authentication import require_role
+from app.core.database import get_session
+from app.core.errors import PatientNotFoundError
+from app.enums.role import Role
+from app.repositories.patient_repository import PatientRepository
+from app.schemas.medication import MedicationDTO, NewMedicationDTO
+from app.schemas.staff import StaffTokenDTO
+from app.services.medication_service import MedicationService
+
+logger = logging.getLogger("medications")
+router = APIRouter(prefix="/api/patients/{patient_id}/medications", tags=["medications"])
+
+
+def get_medication_service(session: Session = Depends(get_session)) -> MedicationService:
+    return MedicationService(PatientRepository(session))
+
+
+@router.post("", response_model=MedicationDTO, status_code=status.HTTP_201_CREATED)
+def prescribe_medication(
+    patient_id: int,
+    data: NewMedicationDTO,
+    staff: StaffTokenDTO = Depends(require_role(Role.DOCTOR)),
+    service: MedicationService = Depends(get_medication_service),
+) -> MedicationDTO:
+    try:
+        return service.prescribe_medication(patient_id, data, staff)
+    # Router: translates business errors into HTTP.
+    except PatientNotFoundError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Patient not found")
+    except SQLAlchemyError:
+        logger.exception(
+            "Database error",
+            extra={
+                "context": {
+                    "event": "database_error",
+                    "action": "prescribe_medication",
+                    "patient_id": patient_id,
+                    "staff_id": staff.id,
+                }
+            },
+        )
+        raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, "Database error, please try again")

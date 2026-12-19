@@ -70,6 +70,11 @@
         }
       </mat-list>
     </mat-card-content>
+    @if (canPrescribe()) {
+      <mat-card-actions>
+        <button mat-stroked-button (click)="openPrescribeDialog()">Prescribe medication</button>
+      </mat-card-actions>
+    }
   </mat-card>
 
   <mat-card>

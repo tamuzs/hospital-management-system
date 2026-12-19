@@ -1,5 +1,6 @@
 import logging
 
+from app.core.errors import PatientNotFoundError
 from app.enums.timeline_event_type import TimelineEventType
 from app.models import TimelineEvent, Vitals
 from app.repositories.patient_repository import PatientRepository
@@ -13,11 +14,14 @@ class VitalsService:
     def __init__(self, repository: PatientRepository):
         self.repository = repository
 
-    def add_vitals(self, patient_id: int, data: NewVitalsDTO, staff: StaffTokenDTO) -> VitalsDTO | None:
+    def add_vitals(self, patient_id: int, data: NewVitalsDTO, staff: StaffTokenDTO) -> VitalsDTO:
         patient = self.repository.get_by_id(patient_id)
         if patient is None:
-            return None
+            # Service: business rule, no HTTP.
+            raise PatientNotFoundError(patient_id)
 
+        # One transaction: append() only adds to the session (nothing written yet),
+        # save() commits everything together, so both rows are saved or neither is.
         vitals = Vitals(**data.model_dump())
         patient.vitals.append(vitals)
         patient.timeline_events.append(

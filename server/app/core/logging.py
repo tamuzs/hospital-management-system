@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 
 
 # Every log line is one JSON object (time, level, message + the "context" dict) so ops tools can search it.
+# logger.exception(...) also adds the error's traceback under "error".
 class JsonFormatter(logging.Formatter):
     def format(self, record: logging.LogRecord) -> str:
         entry = {
@@ -13,6 +14,8 @@ class JsonFormatter(logging.Formatter):
             "message": record.getMessage(),
             **getattr(record, "context", {}),
         }
+        if record.exc_info:
+            entry["error"] = self.formatException(record.exc_info)
         return json.dumps(entry)
 
 

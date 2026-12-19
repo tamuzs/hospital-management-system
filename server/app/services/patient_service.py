@@ -1,6 +1,7 @@
 import time
 from datetime import date
 
+from app.core.errors import PatientNotFoundError
 from app.enums.ward import Ward
 from app.repositories.patient_repository import PatientRepository
 from app.schemas.patient import PatientDetailDTO, PatientListItemDTO
@@ -37,10 +38,11 @@ class PatientService:
 
         return [WardGroupDTO(ward=ward, patients=groups.get(ward, [])) for ward in Ward]
 
-    def get_detail(self, patient_id: int) -> PatientDetailDTO | None:
+    def get_detail(self, patient_id: int) -> PatientDetailDTO:
         patient = self.repository.get_by_id(patient_id)
         if patient is None:
-            return None
+            # Service: business rule, no HTTP.
+            raise PatientNotFoundError(patient_id)
 
         latest_vitals = max(patient.vitals, key=lambda vitals: vitals.recorded_at, default=None)
         timeline = sorted(patient.timeline_events, key=lambda event: event.created_at, reverse=True)

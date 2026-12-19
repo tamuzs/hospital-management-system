@@ -8,14 +8,17 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
+import { PrescribeDialog } from '../../components/prescribe-dialog/prescribe-dialog';
 import { VitalsDialog } from '../../components/vitals-dialog/vitals-dialog';
 import { HEALTH_PLAN_LABELS } from '../../enums/health-plan';
 import { Role } from '../../enums/role';
 import { SEX_LABELS } from '../../enums/sex';
 import { WARD_LABELS } from '../../enums/ward';
+import { NewMedication } from '../../models/medication';
 import { PatientDetail } from '../../models/patient';
 import { NewVitals } from '../../models/vitals';
 import { AuthService } from '../../services/auth.service';
+import { MedicationService } from '../../services/medication.service';
 import { PatientService } from '../../services/patient.service';
 import { VitalsService } from '../../services/vitals.service';
 
@@ -28,6 +31,7 @@ export class PatientDetailPage {
   private patientService = inject(PatientService);
   private authService = inject(AuthService);
   private vitalsService = inject(VitalsService);
+  private medicationService = inject(MedicationService);
   private dialog = inject(MatDialog);
   private snackBar = inject(MatSnackBar);
   // The patient id comes from the URL: /patients/:id
@@ -42,6 +46,7 @@ export class PatientDetailPage {
 
   // Buttons are shown only to roles the server allows (the server still checks every request).
   protected canAddVitals = computed(() => this.authService.hasRole(Role.DOCTOR, Role.NURSE));
+  protected canPrescribe = computed(() => this.authService.hasRole(Role.DOCTOR));
 
   constructor() {
     this.load();
@@ -77,6 +82,24 @@ export class PatientDetailPage {
             this.load();
           },
           error: () => this.snackBar.open('Could not save vitals', undefined, { duration: 3000 }),
+        });
+      });
+  }
+
+  protected openPrescribeDialog(): void {
+    this.dialog
+      .open(PrescribeDialog)
+      .afterClosed()
+      .subscribe((medication: NewMedication | undefined) => {
+        if (!medication) {
+          return;
+        }
+        this.medicationService.prescribeMedication(this.patientId, medication).subscribe({
+          next: () => {
+            this.snackBar.open('Medication prescribed', undefined, { duration: 3000 });
+            this.load();
+          },
+          error: () => this.snackBar.open('Could not prescribe the medication', undefined, { duration: 3000 }),
         });
       });
   }
