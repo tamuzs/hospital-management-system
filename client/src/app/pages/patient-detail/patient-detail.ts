@@ -73,7 +73,7 @@ export class PatientDetailPage {
     });
   }
 
-  // Updates the page from a patient action's response instead of reloading the whole patient everytime:
+  // Updates the page from a patient action's response instead of reloading the whole patient every time:
   // changes = only the fields that changed, and the new event goes to the top of the timeline.
   // (this.patient()! in the actions is safe: their buttons exist only once the patient is loaded.)
   private updatePatientAfterAction(timelineEvent: TimelineEvent, changedPatientFields: Partial<PatientDetail>): void {

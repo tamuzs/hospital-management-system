@@ -11,6 +11,10 @@ from app.models.staff import Staff
 class TimelineEvent(Base):
     __tablename__ = "timeline_events"
 
+    # eager_defaults: values the DB fills in (id, created_at) come back with the INSERT (RETURNING),
+    # so no extra SELECT is needed to read them.
+    __mapper_args__ = {"eager_defaults": True}
+
     id: Mapped[int] = mapped_column(primary_key=True)
     patient_id: Mapped[int] = mapped_column(ForeignKey("patients.id", ondelete="CASCADE"))
     type: Mapped[TimelineEventType] = mapped_column(Enum(TimelineEventType))

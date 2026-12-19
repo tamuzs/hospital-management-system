@@ -25,17 +25,15 @@ class MedicationService:
             # Service: business rule, no HTTP.
             raise PatientNotFoundError(patient_id)
 
-        # One transaction: append() only adds to the session (nothing written yet),
-        # save() commits everything together, so both rows are saved or neither is.
-        medication = Medication(name=data.name)
-        patient.medications.append(medication)
+        # One transaction: save() writes both rows together, so both are saved or neither is.
+        medication = Medication(patient_id=patient_id, name=data.name)
         timeline_event = TimelineEvent(
+            patient_id=patient_id,
             type=TimelineEventType.MED_PRESCRIBED,
             description=f"Prescribed {data.name}",
             staff_id=staff.id,
         )
-        patient.timeline_events.append(timeline_event)
-        self.repository.save(patient)
+        self.repository.save(medication, timeline_event)
 
         logger.info(
             "Medication prescribed",
@@ -53,7 +51,7 @@ class MedicationService:
         )
         return PatientActionResultDTO(
             item=MedicationDTO.model_validate(medication),
-            timeline_event=TimelineEventDTO.parse_to_dto(timeline_event),
+            timeline_event=TimelineEventDTO.parse_to_dto(timeline_event, staff.username),
         )
 
     def mark_medication_given(
@@ -62,23 +60,20 @@ class MedicationService:
         patient = self.repository.get_by_id(patient_id)
         if patient is None:
             raise PatientNotFoundError(patient_id)
-        # Searched only among this patient's medications, so a medication of another patient
-        # can't be marked through this patient's URL (it gives "Medication not found").
-        medication = None
-        for patient_medication in patient.medications:
-            if patient_medication.id == medication_id:
-                medication = patient_medication
+
+        # Check if this patient has this medication before marking
+        medication = self.repository.get_patient_medication(patient_id, medication_id)
         if medication is None:
             raise MedicationNotFoundError(medication_id)
 
         medication.last_given_at = datetime.now(UTC)
         timeline_event = TimelineEvent(
+            patient_id=patient_id,
             type=TimelineEventType.MED_GIVEN,
             description=f"Gave {medication.name}",
             staff_id=staff.id,
         )
-        patient.timeline_events.append(timeline_event)
-        self.repository.save(patient)
+        self.repository.save(medication, timeline_event)
 
         logger.info(
             "Medication given",
@@ -96,5 +91,5 @@ class MedicationService:
         )
         return PatientActionResultDTO(
             item=MedicationDTO.model_validate(medication),
-            timeline_event=TimelineEventDTO.parse_to_dto(timeline_event),
+            timeline_event=TimelineEventDTO.parse_to_dto(timeline_event, staff.username),
         )

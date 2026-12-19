@@ -11,7 +11,7 @@ from app.seed.data import PATIENTS, STAFF
 
 logger = logging.getLogger("seed")
 
-#CHANGE LATER
+# TODO: rebuild the seed on top of the services
 
 def add_vitals(patient: Patient, values: tuple, staff: Staff, at: datetime) -> None:
     heart_rate, bp_systolic, bp_diastolic, temperature = values

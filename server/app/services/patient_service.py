@@ -67,7 +67,7 @@ class PatientService:
             diagnosis=patient.diagnosis,
             medications=patient.medications,
             latest_vitals=latest_vitals,
-            timeline=[TimelineEventDTO.parse_to_dto(event) for event in timeline],
+            timeline=[TimelineEventDTO.parse_to_dto(event, event.staff.username) for event in timeline],
         )
 
     def change_diagnosis(
@@ -79,12 +79,12 @@ class PatientService:
 
         patient.diagnosis = data.diagnosis
         timeline_event = TimelineEvent(
+            patient_id=patient_id,
             type=TimelineEventType.DIAGNOSIS_CHANGED,
             description=f"Diagnosis changed to {data.diagnosis}",
             staff_id=staff.id,
         )
-        patient.timeline_events.append(timeline_event)
-        self.repository.save(patient)
+        self.repository.save(patient, timeline_event)
 
         logger.info(
             "Diagnosis changed",
@@ -100,5 +100,5 @@ class PatientService:
         )
         return PatientActionResultDTO(
             item=UpdateDiagnosisDTO(diagnosis=patient.diagnosis),
-            timeline_event=TimelineEventDTO.parse_to_dto(timeline_event),
+            timeline_event=TimelineEventDTO.parse_to_dto(timeline_event, staff.username),
         )

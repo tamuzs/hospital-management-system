@@ -24,17 +24,15 @@ class VitalsService:
             # Service: business rule, no HTTP.
             raise PatientNotFoundError(patient_id)
 
-        # One transaction: append() only adds to the session (nothing written yet),
-        # save() commits everything together, so both rows are saved or neither is.
-        vitals = Vitals(**data.model_dump())
-        patient.vitals.append(vitals)
+        # One transaction: save() writes both rows together, so both are saved or neither is.
+        vitals = Vitals(patient_id=patient_id, **data.model_dump())
         timeline_event = TimelineEvent(
+            patient_id=patient_id,
             type=TimelineEventType.VITALS,
             description=f"Vitals: HR {data.heart_rate}, BP {data.bp_systolic}/{data.bp_diastolic}, Temp {data.temperature}",
             staff_id=staff.id,
         )
-        patient.timeline_events.append(timeline_event)
-        self.repository.save(patient)
+        self.repository.save(vitals, timeline_event)
 
         logger.info(
             "Vitals inserted",
@@ -51,5 +49,5 @@ class VitalsService:
         )
         return PatientActionResultDTO(
             item=VitalsDTO.model_validate(vitals),
-            timeline_event=TimelineEventDTO.parse_to_dto(timeline_event),
+            timeline_event=TimelineEventDTO.parse_to_dto(timeline_event, staff.username),
         )
