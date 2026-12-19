@@ -32,6 +32,7 @@ class VitalsService:
             description=f"Vitals: HR {data.heart_rate}, BP {data.bp_systolic}/{data.bp_diastolic}, Temp {data.temperature}",
             staff_id=staff.id,
         )
+        # save() returns nothing: it fills the DB values (id, recorded_at, created_at) into these same objects.
         self.repository.save(vitals, timeline_event)
 
         logger.info(
