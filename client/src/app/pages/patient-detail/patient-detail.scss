@@ -57,8 +57,16 @@ dd {
 }
 
 .diagnosis {
-  margin: 16px 0 0;
+  margin: 0;
   font-weight: 500;
+}
+
+.diagnosis-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 16px;
 }
 
 .error {

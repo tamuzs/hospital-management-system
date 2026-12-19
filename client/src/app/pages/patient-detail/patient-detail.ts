@@ -9,6 +9,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
 import { ConfirmDialog, ConfirmDialogData } from '../../components/common/confirm-dialog/confirm-dialog';
+import { DiagnosisDialog } from '../../components/diagnosis-dialog/diagnosis-dialog';
 import { PrescribeDialog } from '../../components/prescribe-dialog/prescribe-dialog';
 import { VitalsDialog } from '../../components/vitals-dialog/vitals-dialog';
 import { HEALTH_PLAN_LABELS } from '../../enums/health-plan';
@@ -16,7 +17,7 @@ import { Role } from '../../enums/role';
 import { SEX_LABELS } from '../../enums/sex';
 import { WARD_LABELS } from '../../enums/ward';
 import { Medication, NewMedication } from '../../models/medication';
-import { PatientDetail } from '../../models/patient';
+import { PatientDetail, UpdateDiagnosis } from '../../models/patient';
 import { NewVitals } from '../../models/vitals';
 import { AuthService } from '../../services/auth.service';
 import { MedicationService } from '../../services/medication.service';
@@ -49,6 +50,7 @@ export class PatientDetailPage {
   protected canAddVitals = computed(() => this.authService.hasRole(Role.DOCTOR, Role.NURSE));
   protected canPrescribe = computed(() => this.authService.hasRole(Role.DOCTOR));
   protected canMarkGiven = computed(() => this.authService.hasRole(Role.DOCTOR, Role.NURSE));
+  protected canChangeDiagnosis = computed(() => this.authService.hasRole(Role.DOCTOR));
 
   constructor() {
     this.load();
@@ -124,6 +126,26 @@ export class PatientDetailPage {
             this.load();
           },
           error: () => this.snackBar.open('Could not mark the medication as given', undefined, { duration: 3000 }),
+        });
+      });
+  }
+
+  protected openChangeDiagnosisDialog(): void {
+    this.dialog
+      .open(DiagnosisDialog)
+      .afterClosed()
+      .subscribe((data: UpdateDiagnosis | undefined) => {
+        if (!data) {
+          return;
+        }
+        this.patientService.changePatientDiagnosis(this.patientId, data).subscribe({
+          // No load() here: this endpoint returns the full updated patient (new diagnosis + timeline event),
+          // so we show the response directly instead of asking the server for the same data again.
+          next: (patient) => {
+            this.patient.set(patient);
+            this.snackBar.open('Diagnosis changed', undefined, { duration: 3000 });
+          },
+          error: () => this.snackBar.open('Could not change diagnosis', undefined, { duration: 3000 }),
         });
       });
   }

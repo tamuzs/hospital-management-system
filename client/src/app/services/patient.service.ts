@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 
-import { PatientDetail } from '../models/patient';
+import { PatientDetail, UpdateDiagnosis } from '../models/patient';
 import { WardGroup } from '../models/ward-group';
 
 @Injectable({ providedIn: 'root' })
@@ -18,5 +18,9 @@ export class PatientService {
 
   getPatient(id: number): Observable<PatientDetail> {
     return this.http.get<PatientDetail>(`/api/patients/${id}`);
+  }
+
+  changePatientDiagnosis(id: number, data: UpdateDiagnosis): Observable<PatientDetail> {
+    return this.http.patch<PatientDetail>(`/api/patients/${id}/diagnosis`, data);
   }
 }

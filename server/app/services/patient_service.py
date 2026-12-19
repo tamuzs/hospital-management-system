@@ -1,14 +1,20 @@
+import logging
 import time
 from datetime import date
 
 from app.core.errors import PatientNotFoundError
+from app.enums.timeline_event_type import TimelineEventType
 from app.enums.ward import Ward
+from app.models.timeline_event import TimelineEvent
 from app.repositories.patient_repository import PatientRepository
-from app.schemas.patient import PatientDetailDTO, PatientListItemDTO
+from app.schemas.patient import PatientDetailDTO, PatientListItemDTO, UpdateDiagnosisDTO
+from app.schemas.staff import StaffTokenDTO
 from app.schemas.timeline_event import TimelineEventDTO
 from app.schemas.ward_group import WardGroupDTO
 
 PATIENT_LIST_DELAY_SECONDS = 3
+
+logger = logging.getLogger("patients")
 
 
 def calculate_age(birth_date: date, today: date) -> int:
@@ -71,3 +77,34 @@ class PatientService:
                 for event in timeline
             ],
         )
+
+    def change_diagnosis(
+        self, patient_id: int, data: UpdateDiagnosisDTO, staff: StaffTokenDTO
+    ) -> PatientDetailDTO:
+        patient = self.repository.get_by_id(patient_id)
+        if patient is None:
+            raise PatientNotFoundError(patient_id)
+
+        patient.diagnosis = data.diagnosis
+        patient.timeline_events.append(
+            TimelineEvent(
+                type=TimelineEventType.DIAGNOSIS_CHANGED,
+                description=f"Diagnosis changed to {data.diagnosis}",
+                staff_id=staff.id,
+            )
+        )
+        self.repository.save(patient)
+
+        logger.info(
+            "Diagnosis changed",
+            extra={
+                "context": {
+                    "event": "diagnosis_changed",
+                    "patient_id": patient_id,
+                    "staff_id": staff.id,
+                    "username": staff.username,
+                    "role": staff.role,
+                }
+            },
+        )
+        return self.get_detail(patient_id)

@@ -1,5 +1,7 @@
 from datetime import date, datetime
 
+from pydantic import Field
+
 from app.enums.health_plan import HealthPlan
 from app.enums.sex import Sex
 from app.enums.ward import Ward
@@ -33,3 +35,7 @@ class PatientDetailDTO(CamelModel):
     medications: list[MedicationDTO]
     latest_vitals: VitalsDTO | None
     timeline: list[TimelineEventDTO]
+
+
+class UpdateDiagnosisDTO(CamelModel):
+    diagnosis: str = Field(min_length=1, max_length=500)

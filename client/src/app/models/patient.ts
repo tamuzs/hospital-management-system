@@ -29,3 +29,7 @@ export interface PatientDetail {
   latestVitals: Vitals | null;
   timeline: TimelineEvent[];
 }
+
+export interface UpdateDiagnosis {
+  diagnosis: string;
+}
