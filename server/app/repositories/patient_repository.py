@@ -20,7 +20,10 @@ class PatientRepository:
         last_vitals_at = (
             select(func.max(Vitals.recorded_at)).where(Vitals.patient_id == Patient.id).scalar_subquery()
         )
-        query = select(Patient, last_vitals_at).order_by(Patient.last_name, Patient.first_name)
+        # lower(): case-insensitive, otherwise every lowercase name would come after all capitalized ones.
+        query = select(Patient, last_vitals_at).order_by(
+            func.lower(Patient.last_name), func.lower(Patient.first_name)
+        )
         return [(patient, last_vitals_at) for patient, last_vitals_at in self.session.execute(query)]
 
     # Loads only the patient's own columns. Relationships are lazy: the first access to e.g. patient.medications

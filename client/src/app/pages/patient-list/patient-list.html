@@ -31,7 +31,7 @@
       <mat-nav-list>
         @for (patient of group.patients; track patient.id) {
           <a mat-list-item [routerLink]="['/patients', patient.id]">
-            <span matListItemTitle>{{ patient.firstName }} {{ patient.lastName }}</span>
+            <span matListItemTitle>{{ patient.lastName }}, {{ patient.firstName }}</span>
             <span matListItemLine>ID: {{ patient.id }} · {{ patient.diagnosis ?? 'Not yet diagnosed' }}</span>
             <span matListItemLine>Last vitals: {{ patient.lastVitalsAt ? (patient.lastVitalsAt | date: 'dd/MM HH:mm') : 'none' }}</span>
           </a>
