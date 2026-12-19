@@ -64,6 +64,9 @@
             <span matListItemLine>
               {{ medication.lastGivenAt ? 'Last given: ' + (medication.lastGivenAt | date: 'dd/MM HH:mm') : 'Not given yet' }}
             </span>
+            @if (canMarkGiven()) {
+              <button mat-button matListItemMeta (click)="confirmMedicationGiven(medication)">Mark given</button>
+            }
           </mat-list-item>
         } @empty {
           <p>No medications.</p>

@@ -25,8 +25,10 @@ class Patient(Base):
     ward: Mapped[Ward] = mapped_column(Enum(Ward))
     diagnosis: Mapped[str] = mapped_column(String)
 
+    # order_by: medications always load in the order they were added (ids only grow);
+    # without it the DB returns rows in no fixed order.
     medications: Mapped[list[Medication]] = relationship(
-        cascade="all, delete-orphan", passive_deletes=True
+        cascade="all, delete-orphan", passive_deletes=True, order_by="Medication.id"
     )
     vitals: Mapped[list[Vitals]] = relationship(cascade="all, delete-orphan", passive_deletes=True)
     timeline_events: Mapped[list[TimelineEvent]] = relationship(

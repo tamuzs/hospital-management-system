@@ -1,6 +1,7 @@
 import logging
+from datetime import UTC, datetime
 
-from app.core.errors import PatientNotFoundError
+from app.core.errors import MedicationNotFoundError, PatientNotFoundError
 from app.enums.timeline_event_type import TimelineEventType
 from app.models import Medication, TimelineEvent
 from app.repositories.patient_repository import PatientRepository
@@ -43,6 +44,47 @@ class MedicationService:
                     "patient_id": patient_id,
                     "medication_id": medication.id,
                     "medication": data.name,
+                    "staff_id": staff.id,
+                    "username": staff.username,
+                    "role": staff.role,
+                }
+            },
+        )
+        return MedicationDTO.model_validate(medication)
+
+    def mark_medication_given(
+        self, patient_id: int, medication_id: int, staff: StaffTokenDTO
+    ) -> MedicationDTO:
+        patient = self.repository.get_by_id(patient_id)
+        if patient is None:
+            raise PatientNotFoundError(patient_id)
+        # Searched only among this patient's medications, so a medication of another patient
+        # can't be marked through this patient's URL (it gives "Medication not found").
+        medication = None
+        for patient_medication in patient.medications:
+            if patient_medication.id == medication_id:
+                medication = patient_medication
+        if medication is None:
+            raise MedicationNotFoundError(medication_id)
+
+        medication.last_given_at = datetime.now(UTC)
+        patient.timeline_events.append(
+            TimelineEvent(
+                type=TimelineEventType.MED_GIVEN,
+                description=f"Gave {medication.name}",
+                staff_id=staff.id,
+            )
+        )
+        self.repository.save(patient)
+
+        logger.info(
+            "Medication given",
+            extra={
+                "context": {
+                    "event": "med_given",
+                    "patient_id": patient_id,
+                    "medication_id": medication_id,
+                    "medication": medication.name,
                     "staff_id": staff.id,
                     "username": staff.username,
                     "role": staff.role,

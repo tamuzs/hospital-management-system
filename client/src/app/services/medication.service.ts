@@ -11,4 +11,8 @@ export class MedicationService {
   prescribeMedication(patientId: number, medication: NewMedication): Observable<Medication> {
     return this.http.post<Medication>(`/api/patients/${patientId}/medications`, medication);
   }
+
+  markMedicationGiven(patientId: number, medicationId: number): Observable<Medication> {
+    return this.http.post<Medication>(`/api/patients/${patientId}/medications/${medicationId}/given`, {});
+  }
 }

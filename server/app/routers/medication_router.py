@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.core.authentication import require_role
 from app.core.database import get_session
-from app.core.errors import PatientNotFoundError
+from app.core.errors import MedicationNotFoundError, PatientNotFoundError
 from app.enums.role import Role
 from app.repositories.patient_repository import PatientRepository
 from app.schemas.medication import MedicationDTO, NewMedicationDTO
@@ -41,6 +41,35 @@ def prescribe_medication(
                     "event": "database_error",
                     "action": "prescribe_medication",
                     "patient_id": patient_id,
+                    "staff_id": staff.id,
+                }
+            },
+        )
+        raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, "Database error, please try again")
+
+
+@router.post("/{medication_id}/given", response_model=MedicationDTO)
+def mark_medication_given(
+    patient_id: int,
+    medication_id: int,
+    staff: StaffTokenDTO = Depends(require_role(Role.DOCTOR, Role.NURSE)),
+    service: MedicationService = Depends(get_medication_service),
+) -> MedicationDTO:
+    try:
+        return service.mark_medication_given(patient_id, medication_id, staff)
+    except PatientNotFoundError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Patient not found")
+    except MedicationNotFoundError:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Medication not found")
+    except SQLAlchemyError:
+        logger.exception(
+            "Database error",
+            extra={
+                "context": {
+                    "event": "database_error",
+                    "action": "mark_medication_given",
+                    "patient_id": patient_id,
+                    "medication_id": medication_id,
                     "staff_id": staff.id,
                 }
             },

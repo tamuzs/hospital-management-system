@@ -8,13 +8,14 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 
+import { ConfirmDialog, ConfirmDialogData } from '../../components/common/confirm-dialog/confirm-dialog';
 import { PrescribeDialog } from '../../components/prescribe-dialog/prescribe-dialog';
 import { VitalsDialog } from '../../components/vitals-dialog/vitals-dialog';
 import { HEALTH_PLAN_LABELS } from '../../enums/health-plan';
 import { Role } from '../../enums/role';
 import { SEX_LABELS } from '../../enums/sex';
 import { WARD_LABELS } from '../../enums/ward';
-import { NewMedication } from '../../models/medication';
+import { Medication, NewMedication } from '../../models/medication';
 import { PatientDetail } from '../../models/patient';
 import { NewVitals } from '../../models/vitals';
 import { AuthService } from '../../services/auth.service';
@@ -47,11 +48,15 @@ export class PatientDetailPage {
   // Buttons are shown only to roles the server allows (the server still checks every request).
   protected canAddVitals = computed(() => this.authService.hasRole(Role.DOCTOR, Role.NURSE));
   protected canPrescribe = computed(() => this.authService.hasRole(Role.DOCTOR));
+  protected canMarkGiven = computed(() => this.authService.hasRole(Role.DOCTOR, Role.NURSE));
 
   constructor() {
     this.load();
   }
 
+  // After each action we reload the patient (one fast request) instead of updating the page by hand:
+  // the server also creates a timeline event we don't have. In-place updates are worth it only when
+  // reloading is slow, like the patient list (3s on purpose), which is why that list is kept in state.
   protected load(): void {
     this.loading.set(true);
     this.error.set('');
@@ -100,6 +105,25 @@ export class PatientDetailPage {
             this.load();
           },
           error: () => this.snackBar.open('Could not prescribe the medication', undefined, { duration: 3000 }),
+        });
+      });
+  }
+
+  protected confirmMedicationGiven(medication: Medication): void {
+    const data: ConfirmDialogData = { message: `Mark ${medication.name} as given now?`, confirmLabel: 'Mark given' };
+    this.dialog
+      .open(ConfirmDialog, { data })
+      .afterClosed()
+      .subscribe((confirmed: boolean | undefined) => {
+        if (!confirmed) {
+          return;
+        }
+        this.medicationService.markMedicationGiven(this.patientId, medication.id).subscribe({
+          next: () => {
+            this.snackBar.open(`${medication.name} marked as given`, undefined, { duration: 3000 });
+            this.load();
+          },
+          error: () => this.snackBar.open('Could not mark the medication as given', undefined, { duration: 3000 }),
         });
       });
   }
