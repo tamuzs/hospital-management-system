@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, func
+from sqlalchemy import DateTime, ForeignKey, Index, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.base import Base
@@ -8,6 +8,9 @@ from app.core.base import Base
 
 class Vitals(Base):
     __tablename__ = "vitals"
+    # Sorted by patient, then time: a patient's latest vitals (what the list and the detail page need)
+    # is one index lookup instead of reading the whole table.
+    __table_args__ = (Index("ix_vitals_patient_id_recorded_at", "patient_id", "recorded_at"),)
 
     # eager_defaults: values the DB fills in (id, recorded_at) come back with the INSERT (RETURNING),
     # so no extra SELECT is needed to read them.

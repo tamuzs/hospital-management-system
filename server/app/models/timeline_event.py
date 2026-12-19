@@ -16,7 +16,7 @@ class TimelineEvent(Base):
     __mapper_args__ = {"eager_defaults": True}
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    patient_id: Mapped[int] = mapped_column(ForeignKey("patients.id", ondelete="CASCADE"))
+    patient_id: Mapped[int] = mapped_column(ForeignKey("patients.id", ondelete="CASCADE"), index=True)
     type: Mapped[TimelineEventType] = mapped_column(Enum(TimelineEventType))
     description: Mapped[str] = mapped_column(String)
     staff_id: Mapped[int] = mapped_column(ForeignKey("staff.id"))
