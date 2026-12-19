@@ -6,7 +6,9 @@ from app.enums.timeline_event_type import TimelineEventType
 from app.models import Medication, TimelineEvent
 from app.repositories.patient_repository import PatientRepository
 from app.schemas.medication import MedicationDTO, NewMedicationDTO
+from app.schemas.patient_action_result import PatientActionResultDTO
 from app.schemas.staff import StaffTokenDTO
+from app.schemas.timeline_event import TimelineEventDTO
 
 logger = logging.getLogger("medications")
 
@@ -17,7 +19,7 @@ class MedicationService:
 
     def prescribe_medication(
         self, patient_id: int, data: NewMedicationDTO, staff: StaffTokenDTO
-    ) -> MedicationDTO:
+    ) -> PatientActionResultDTO[MedicationDTO]:
         patient = self.repository.get_by_id(patient_id)
         if patient is None:
             # Service: business rule, no HTTP.
@@ -27,13 +29,12 @@ class MedicationService:
         # save() commits everything together, so both rows are saved or neither is.
         medication = Medication(name=data.name)
         patient.medications.append(medication)
-        patient.timeline_events.append(
-            TimelineEvent(
-                type=TimelineEventType.MED_PRESCRIBED,
-                description=f"Prescribed {data.name}",
-                staff_id=staff.id,
-            )
+        timeline_event = TimelineEvent(
+            type=TimelineEventType.MED_PRESCRIBED,
+            description=f"Prescribed {data.name}",
+            staff_id=staff.id,
         )
+        patient.timeline_events.append(timeline_event)
         self.repository.save(patient)
 
         logger.info(
@@ -50,11 +51,14 @@ class MedicationService:
                 }
             },
         )
-        return MedicationDTO.model_validate(medication)
+        return PatientActionResultDTO(
+            item=MedicationDTO.model_validate(medication),
+            timeline_event=TimelineEventDTO.parse_to_dto(timeline_event),
+        )
 
     def mark_medication_given(
         self, patient_id: int, medication_id: int, staff: StaffTokenDTO
-    ) -> MedicationDTO:
+    ) -> PatientActionResultDTO[MedicationDTO]:
         patient = self.repository.get_by_id(patient_id)
         if patient is None:
             raise PatientNotFoundError(patient_id)
@@ -68,13 +72,12 @@ class MedicationService:
             raise MedicationNotFoundError(medication_id)
 
         medication.last_given_at = datetime.now(UTC)
-        patient.timeline_events.append(
-            TimelineEvent(
-                type=TimelineEventType.MED_GIVEN,
-                description=f"Gave {medication.name}",
-                staff_id=staff.id,
-            )
+        timeline_event = TimelineEvent(
+            type=TimelineEventType.MED_GIVEN,
+            description=f"Gave {medication.name}",
+            staff_id=staff.id,
         )
+        patient.timeline_events.append(timeline_event)
         self.repository.save(patient)
 
         logger.info(
@@ -91,4 +94,7 @@ class MedicationService:
                 }
             },
         )
-        return MedicationDTO.model_validate(medication)
+        return PatientActionResultDTO(
+            item=MedicationDTO.model_validate(medication),
+            timeline_event=TimelineEventDTO.parse_to_dto(timeline_event),
+        )

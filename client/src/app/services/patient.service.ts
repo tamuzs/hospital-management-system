@@ -3,6 +3,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 
 import { PatientDetail, UpdateDiagnosis } from '../models/patient';
+import { PatientActionResult } from '../models/patient-action-result';
 import { WardGroup } from '../models/ward-group';
 
 @Injectable({ providedIn: 'root' })
@@ -20,7 +21,7 @@ export class PatientService {
     return this.http.get<PatientDetail>(`/api/patients/${id}`);
   }
 
-  changePatientDiagnosis(id: number, data: UpdateDiagnosis): Observable<PatientDetail> {
-    return this.http.patch<PatientDetail>(`/api/patients/${id}/diagnosis`, data);
+  changePatientDiagnosis(id: number, data: UpdateDiagnosis): Observable<PatientActionResult<UpdateDiagnosis>> {
+    return this.http.patch<PatientActionResult<UpdateDiagnosis>>(`/api/patients/${id}/diagnosis`, data);
   }
 }

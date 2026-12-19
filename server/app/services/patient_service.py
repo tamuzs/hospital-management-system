@@ -8,6 +8,7 @@ from app.enums.ward import Ward
 from app.models.timeline_event import TimelineEvent
 from app.repositories.patient_repository import PatientRepository
 from app.schemas.patient import PatientDetailDTO, PatientListItemDTO, UpdateDiagnosisDTO
+from app.schemas.patient_action_result import PatientActionResultDTO
 from app.schemas.staff import StaffTokenDTO
 from app.schemas.timeline_event import TimelineEventDTO
 from app.schemas.ward_group import WardGroupDTO
@@ -66,33 +67,23 @@ class PatientService:
             diagnosis=patient.diagnosis,
             medications=patient.medications,
             latest_vitals=latest_vitals,
-            timeline=[
-                TimelineEventDTO(
-                    id=event.id,
-                    type=event.type,
-                    description=event.description,
-                    staff_username=event.staff.username,
-                    created_at=event.created_at,
-                )
-                for event in timeline
-            ],
+            timeline=[TimelineEventDTO.parse_to_dto(event) for event in timeline],
         )
 
     def change_diagnosis(
         self, patient_id: int, data: UpdateDiagnosisDTO, staff: StaffTokenDTO
-    ) -> PatientDetailDTO:
+    ) -> PatientActionResultDTO[UpdateDiagnosisDTO]:
         patient = self.repository.get_by_id(patient_id)
         if patient is None:
             raise PatientNotFoundError(patient_id)
 
         patient.diagnosis = data.diagnosis
-        patient.timeline_events.append(
-            TimelineEvent(
-                type=TimelineEventType.DIAGNOSIS_CHANGED,
-                description=f"Diagnosis changed to {data.diagnosis}",
-                staff_id=staff.id,
-            )
+        timeline_event = TimelineEvent(
+            type=TimelineEventType.DIAGNOSIS_CHANGED,
+            description=f"Diagnosis changed to {data.diagnosis}",
+            staff_id=staff.id,
         )
+        patient.timeline_events.append(timeline_event)
         self.repository.save(patient)
 
         logger.info(
@@ -107,4 +98,7 @@ class PatientService:
                 }
             },
         )
-        return self.get_detail(patient_id)
+        return PatientActionResultDTO(
+            item=UpdateDiagnosisDTO(diagnosis=patient.diagnosis),
+            timeline_event=TimelineEventDTO.parse_to_dto(timeline_event),
+        )

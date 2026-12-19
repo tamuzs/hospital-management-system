@@ -20,7 +20,6 @@ class PatientListItemDTO(CamelModel):
     last_vitals_at: datetime | None
 
 
-
 class PatientDetailDTO(CamelModel):
     id: int
     national_id: str

@@ -18,6 +18,7 @@ import { SEX_LABELS } from '../../enums/sex';
 import { WARD_LABELS } from '../../enums/ward';
 import { Medication, NewMedication } from '../../models/medication';
 import { PatientDetail, UpdateDiagnosis } from '../../models/patient';
+import { TimelineEvent } from '../../models/timeline-event';
 import { NewVitals } from '../../models/vitals';
 import { AuthService } from '../../services/auth.service';
 import { MedicationService } from '../../services/medication.service';
@@ -56,9 +57,6 @@ export class PatientDetailPage {
     this.load();
   }
 
-  // After each action we reload the patient (one fast request) instead of updating the page by hand:
-  // the server also creates a timeline event we don't have. In-place updates are worth it only when
-  // reloading is slow, like the patient list (3s on purpose), which is why that list is kept in state.
   protected load(): void {
     this.loading.set(true);
     this.error.set('');
@@ -75,6 +73,13 @@ export class PatientDetailPage {
     });
   }
 
+  // Updates the page from a patient action's response instead of reloading the whole patient everytime:
+  // changes = only the fields that changed, and the new event goes to the top of the timeline.
+  // (this.patient()! in the actions is safe: their buttons exist only once the patient is loaded.)
+  private updatePatientAfterAction(timelineEvent: TimelineEvent, changedPatientFields: Partial<PatientDetail>): void {
+    this.patient.update((patient) => patient && { ...patient, ...changedPatientFields, timeline: [timelineEvent, ...patient.timeline] });
+  }
+
   protected openVitalsDialog(): void {
     this.dialog
       .open(VitalsDialog)
@@ -84,9 +89,9 @@ export class PatientDetailPage {
           return;
         }
         this.vitalsService.addVitals(this.patientId, vitals).subscribe({
-          next: () => {
+          next: ({ item, timelineEvent }) => {
+            this.updatePatientAfterAction(timelineEvent, { latestVitals: item });
             this.snackBar.open('Vitals saved', undefined, { duration: 3000 });
-            this.load();
           },
           error: () => this.snackBar.open('Could not save vitals', undefined, { duration: 3000 }),
         });
@@ -102,9 +107,9 @@ export class PatientDetailPage {
           return;
         }
         this.medicationService.prescribeMedication(this.patientId, medication).subscribe({
-          next: () => {
+          next: ({ item, timelineEvent }) => {
+            this.updatePatientAfterAction(timelineEvent, { medications: [item, ...this.patient()!.medications] });
             this.snackBar.open('Medication prescribed', undefined, { duration: 3000 });
-            this.load();
           },
           error: () => this.snackBar.open('Could not prescribe the medication', undefined, { duration: 3000 }),
         });
@@ -121,9 +126,11 @@ export class PatientDetailPage {
           return;
         }
         this.medicationService.markMedicationGiven(this.patientId, medication.id).subscribe({
-          next: () => {
+          next: ({ item, timelineEvent }) => {
+            this.updatePatientAfterAction(timelineEvent, {
+              medications: this.patient()!.medications.map((m) => (m.id === item.id ? item : m)),
+            });
             this.snackBar.open(`${medication.name} marked as given`, undefined, { duration: 3000 });
-            this.load();
           },
           error: () => this.snackBar.open('Could not mark the medication as given', undefined, { duration: 3000 }),
         });
@@ -139,10 +146,8 @@ export class PatientDetailPage {
           return;
         }
         this.patientService.changePatientDiagnosis(this.patientId, data).subscribe({
-          // No load() here: this endpoint returns the full updated patient (new diagnosis + timeline event),
-          // so we show the response directly instead of asking the server for the same data again.
-          next: (patient) => {
-            this.patient.set(patient);
+          next: ({ item, timelineEvent }) => {
+            this.updatePatientAfterAction(timelineEvent, { diagnosis: item.diagnosis });
             this.snackBar.open('Diagnosis changed', undefined, { duration: 3000 });
           },
           error: () => this.snackBar.open('Could not change diagnosis', undefined, { duration: 3000 }),

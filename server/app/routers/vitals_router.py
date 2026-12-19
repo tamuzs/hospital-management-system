@@ -9,6 +9,7 @@ from app.core.database import get_session
 from app.core.errors import PatientNotFoundError
 from app.enums.role import Role
 from app.repositories.patient_repository import PatientRepository
+from app.schemas.patient_action_result import PatientActionResultDTO
 from app.schemas.staff import StaffTokenDTO
 from app.schemas.vitals import NewVitalsDTO, VitalsDTO
 from app.services.vitals_service import VitalsService
@@ -21,13 +22,13 @@ def get_vitals_service(session: Session = Depends(get_session)) -> VitalsService
     return VitalsService(PatientRepository(session))
 
 
-@router.post("", response_model=VitalsDTO, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=PatientActionResultDTO[VitalsDTO], status_code=status.HTTP_201_CREATED)
 def add_vitals(
     patient_id: int,
     data: NewVitalsDTO,
     staff: StaffTokenDTO = Depends(require_role(Role.DOCTOR, Role.NURSE)),
     service: VitalsService = Depends(get_vitals_service),
-) -> VitalsDTO:
+) -> PatientActionResultDTO[VitalsDTO]:
     try:
         return service.add_vitals(patient_id, data, staff)
     # Router: translates business errors into HTTP.

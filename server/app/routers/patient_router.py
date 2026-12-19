@@ -10,6 +10,7 @@ from app.core.errors import PatientNotFoundError
 from app.enums.role import Role
 from app.repositories.patient_repository import PatientRepository
 from app.schemas.patient import PatientDetailDTO, UpdateDiagnosisDTO
+from app.schemas.patient_action_result import PatientActionResultDTO
 from app.schemas.staff import StaffTokenDTO
 from app.schemas.ward_group import WardGroupDTO
 from app.services.patient_service import PatientService
@@ -51,13 +52,13 @@ def get_patient(patient_id: int, service: PatientService = Depends(get_patient_s
         raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, "Database error, please try again")
 
 
-@router.patch("/{patient_id}/diagnosis", response_model=PatientDetailDTO)
+@router.patch("/{patient_id}/diagnosis", response_model=PatientActionResultDTO[UpdateDiagnosisDTO])
 def change_diagnosis(
     patient_id: int,
     data: UpdateDiagnosisDTO,
     staff: StaffTokenDTO = Depends(require_role(Role.DOCTOR)),
     service: PatientService = Depends(get_patient_service),
-) -> PatientDetailDTO:
+) -> PatientActionResultDTO[UpdateDiagnosisDTO]:
     try:
         return service.change_diagnosis(patient_id, data, staff)
     except PatientNotFoundError:

@@ -6,4 +6,3 @@ class StaffTokenDTO(CamelModel):
     id: int
     username: str
     role: Role
-

@@ -10,6 +10,7 @@ from app.core.errors import MedicationNotFoundError, PatientNotFoundError
 from app.enums.role import Role
 from app.repositories.patient_repository import PatientRepository
 from app.schemas.medication import MedicationDTO, NewMedicationDTO
+from app.schemas.patient_action_result import PatientActionResultDTO
 from app.schemas.staff import StaffTokenDTO
 from app.services.medication_service import MedicationService
 
@@ -21,13 +22,13 @@ def get_medication_service(session: Session = Depends(get_session)) -> Medicatio
     return MedicationService(PatientRepository(session))
 
 
-@router.post("", response_model=MedicationDTO, status_code=status.HTTP_201_CREATED)
+@router.post("", response_model=PatientActionResultDTO[MedicationDTO], status_code=status.HTTP_201_CREATED)
 def prescribe_medication(
     patient_id: int,
     data: NewMedicationDTO,
     staff: StaffTokenDTO = Depends(require_role(Role.DOCTOR)),
     service: MedicationService = Depends(get_medication_service),
-) -> MedicationDTO:
+) -> PatientActionResultDTO[MedicationDTO]:
     try:
         return service.prescribe_medication(patient_id, data, staff)
     # Router: translates business errors into HTTP.
@@ -48,13 +49,13 @@ def prescribe_medication(
         raise HTTPException(status.HTTP_500_INTERNAL_SERVER_ERROR, "Database error, please try again")
 
 
-@router.post("/{medication_id}/given", response_model=MedicationDTO)
+@router.post("/{medication_id}/given", response_model=PatientActionResultDTO[MedicationDTO])
 def mark_medication_given(
     patient_id: int,
     medication_id: int,
     staff: StaffTokenDTO = Depends(require_role(Role.DOCTOR, Role.NURSE)),
     service: MedicationService = Depends(get_medication_service),
-) -> MedicationDTO:
+) -> PatientActionResultDTO[MedicationDTO]:
     try:
         return service.mark_medication_given(patient_id, medication_id, staff)
     except PatientNotFoundError:
