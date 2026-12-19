@@ -2,14 +2,17 @@ import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
 import { MatListModule } from '@angular/material/list';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { ConfirmDialog, ConfirmDialogData } from '../../components/common/confirm-dialog/confirm-dialog';
 import { DiagnosisDialog } from '../../components/diagnosis-dialog/diagnosis-dialog';
+import { PatientFormDialog } from '../../components/patient-form-dialog/patient-form-dialog';
 import { PrescribeDialog } from '../../components/prescribe-dialog/prescribe-dialog';
 import { VitalsDialog } from '../../components/vitals-dialog/vitals-dialog';
 import { HEALTH_PLAN_LABELS } from '../../enums/health-plan';
@@ -17,7 +20,7 @@ import { Role } from '../../enums/role';
 import { SEX_LABELS } from '../../enums/sex';
 import { WARD_LABELS } from '../../enums/ward';
 import { Medication, NewMedication } from '../../models/medication';
-import { PatientDetail, UpdateDiagnosis } from '../../models/patient';
+import { PatientDetail, UpdateDiagnosis, UpdatePatientPersonalInfo } from '../../models/patient';
 import { TimelineEvent } from '../../models/timeline-event';
 import { NewVitals } from '../../models/vitals';
 import { AuthService } from '../../services/auth.service';
@@ -26,7 +29,7 @@ import { PatientService } from '../../services/patient.service';
 import { VitalsService } from '../../services/vitals.service';
 
 @Component({
-  imports: [DatePipe, RouterLink, MatButtonModule, MatCardModule, MatListModule, MatProgressBarModule],
+  imports: [DatePipe, RouterLink, MatButtonModule, MatCardModule, MatIconModule, MatListModule, MatProgressBarModule, MatTooltipModule],
   templateUrl: './patient-detail.html',
   styleUrl: './patient-detail.scss',
 })
@@ -37,9 +40,11 @@ export class PatientDetailPage {
   private medicationService = inject(MedicationService);
   private dialog = inject(MatDialog);
   private snackBar = inject(MatSnackBar);
+  private router = inject(Router);
   // The patient id comes from the URL: /patients/:id
   private patientId = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
 
+  // The template only sees this class's members, not the file's imports, so constants it uses are put here.
   protected readonly wardLabels = WARD_LABELS;
   protected readonly sexLabels = SEX_LABELS;
   protected readonly healthPlanLabels = HEALTH_PLAN_LABELS;
@@ -52,6 +57,7 @@ export class PatientDetailPage {
   protected canPrescribe = computed(() => this.authService.hasRole(Role.DOCTOR));
   protected canMarkGiven = computed(() => this.authService.hasRole(Role.DOCTOR, Role.NURSE));
   protected canChangeDiagnosis = computed(() => this.authService.hasRole(Role.DOCTOR));
+  protected canManagePatient = computed(() => this.authService.hasRole(Role.SECRETARY));
 
   constructor() {
     this.load();
@@ -76,7 +82,7 @@ export class PatientDetailPage {
   // Updates the page from a patient action's response instead of reloading the whole patient every time:
   // changes = only the fields that changed, and the new event goes to the top of the timeline.
   // (this.patient()! in the actions is safe: their buttons exist only once the patient is loaded.)
-  private updatePatientAfterAction(timelineEvent: TimelineEvent, changedPatientFields: Partial<PatientDetail>): void {
+  private updatePatientStateAfterAction(timelineEvent: TimelineEvent, changedPatientFields: Partial<PatientDetail>): void {
     this.patient.update((patient) => patient && { ...patient, ...changedPatientFields, timeline: [timelineEvent, ...patient.timeline] });
   }
 
@@ -90,7 +96,7 @@ export class PatientDetailPage {
         }
         this.vitalsService.addVitals(this.patientId, vitals).subscribe({
           next: ({ item, timelineEvent }) => {
-            this.updatePatientAfterAction(timelineEvent, { latestVitals: item });
+            this.updatePatientStateAfterAction(timelineEvent, { latestVitals: item });
             this.snackBar.open('Vitals saved', undefined, { duration: 3000 });
           },
           error: () => this.snackBar.open('Could not save vitals', undefined, { duration: 3000 }),
@@ -108,7 +114,7 @@ export class PatientDetailPage {
         }
         this.medicationService.prescribeMedication(this.patientId, medication).subscribe({
           next: ({ item, timelineEvent }) => {
-            this.updatePatientAfterAction(timelineEvent, { medications: [item, ...this.patient()!.medications] });
+            this.updatePatientStateAfterAction(timelineEvent, { medications: [item, ...this.patient()!.medications] });
             this.snackBar.open('Medication prescribed', undefined, { duration: 3000 });
           },
           error: () => this.snackBar.open('Could not prescribe the medication', undefined, { duration: 3000 }),
@@ -127,7 +133,7 @@ export class PatientDetailPage {
         }
         this.medicationService.markMedicationGiven(this.patientId, medication.id).subscribe({
           next: ({ item, timelineEvent }) => {
-            this.updatePatientAfterAction(timelineEvent, {
+            this.updatePatientStateAfterAction(timelineEvent, {
               medications: this.patient()!.medications.map((m) => (m.id === item.id ? item : m)),
             });
             this.snackBar.open(`${medication.name} marked as given`, undefined, { duration: 3000 });
@@ -147,10 +153,55 @@ export class PatientDetailPage {
         }
         this.patientService.changePatientDiagnosis(this.patientId, data).subscribe({
           next: ({ item, timelineEvent }) => {
-            this.updatePatientAfterAction(timelineEvent, { diagnosis: item.diagnosis });
+            this.updatePatientStateAfterAction(timelineEvent, { diagnosis: item.diagnosis });
             this.snackBar.open('Diagnosis changed', undefined, { duration: 3000 });
           },
           error: () => this.snackBar.open('Could not change diagnosis', undefined, { duration: 3000 }),
+        });
+      });
+  }
+
+  protected openEditPatientDialog(): void {
+    this.dialog
+      .open(PatientFormDialog, { data: this.patient() })
+      .afterClosed()
+      .subscribe((changes: UpdatePatientPersonalInfo | undefined) => {
+        if (!changes) {
+          return;
+        }
+        this.patientService.updatePatient(this.patientId, changes).subscribe({
+          next: ({ item, timelineEvent }) => {
+            this.updatePatientStateAfterAction(timelineEvent, item);
+            this.snackBar.open('Patient info saved', undefined, { duration: 3000 });
+          },
+          // 409 = national ID already used: show the server's message.
+          error: (response) =>
+            this.snackBar.open(response.status === 409 ? response.error.detail : 'Could not save the patient info', undefined, {
+              duration: 3000,
+            }),
+        });
+      });
+  }
+
+  protected confirmDeletePatient(): void {
+    const { firstName, lastName } = this.patient()!;
+    const data: ConfirmDialogData = {
+      message: `Delete ${firstName} ${lastName} and all their records? This can't be undone.`,
+      confirmLabel: 'Delete',
+    };
+    this.dialog
+      .open(ConfirmDialog, { data })
+      .afterClosed()
+      .subscribe((confirmed: boolean | undefined) => {
+        if (!confirmed) {
+          return;
+        }
+        this.patientService.deletePatient(this.patientId).subscribe({
+          next: () => {
+            this.snackBar.open(`${firstName} ${lastName} deleted`, undefined, { duration: 3000 });
+            this.router.navigate(['/']);
+          },
+          error: () => this.snackBar.open('Could not delete the patient', undefined, { duration: 3000 }),
         });
       });
   }

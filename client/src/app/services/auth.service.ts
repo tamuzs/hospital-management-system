@@ -37,7 +37,7 @@ export class AuthService {
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(STAFF_KEY);
     this.currentStaff.set(null);
-    this.patientService.wardGroups.set([]);
+    this.patientService.wardGroupedPatientList.set([]);
   }
 
   getToken(): string | null {

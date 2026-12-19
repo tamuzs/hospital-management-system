@@ -28,6 +28,9 @@ class PatientRepository:
     def get_by_id(self, patient_id: int) -> Patient | None:
         return self.session.get(Patient, patient_id)
 
+    def get_by_national_id(self, national_id: str) -> Patient | None:
+        return self.session.scalar(select(Patient).where(Patient.national_id == national_id))
+
     def get_patient_medication(self, patient_id: int, medication_id: int) -> Medication | None:
         query = select(Medication).where(Medication.id == medication_id, Medication.patient_id == patient_id)
         return self.session.scalar(query)
@@ -38,4 +41,10 @@ class PatientRepository:
     # existing vitals/timeline aren't loaded just to add one row.
     def save(self, *rows: Base) -> None:
         self.session.add_all(rows)
+        self.session.commit()
+
+    # The DB deletes the patient's vitals, medications and timeline itself (ON DELETE CASCADE + passive_deletes),
+    # so they aren't loaded first.
+    def delete(self, patient: Patient) -> None:
+        self.session.delete(patient)
         self.session.commit()

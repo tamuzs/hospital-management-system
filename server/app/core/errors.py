@@ -5,3 +5,11 @@ class PatientNotFoundError(Exception):
 
 class MedicationNotFoundError(Exception):
     pass
+
+
+class DuplicateNationalIdError(Exception):
+    pass
+
+
+class NothingToUpdateError(Exception):
+    pass

@@ -1,0 +1,54 @@
+<h2 mat-dialog-title>{{ patient ? 'Edit patient' : 'Add patient' }}</h2>
+<mat-dialog-content>
+  <form [formGroup]="form">
+    <mat-form-field>
+      <mat-label>First name</mat-label>
+      <input matInput formControlName="firstName" />
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Last name</mat-label>
+      <input matInput formControlName="lastName" />
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>National ID</mat-label>
+      <input matInput formControlName="nationalId" maxlength="9" inputmode="numeric" (input)="keepDigitsOnly()" />
+      <mat-hint>9 digits</mat-hint>
+      <mat-error>Must be 9 digits</mat-error>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Birth date</mat-label>
+      <input matInput type="date" [max]="today" formControlName="birthDate" />
+      <mat-error>Can't be empty or in the future</mat-error>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Sex</mat-label>
+      <mat-select formControlName="sex">
+        @for (sex of sexes; track sex) {
+          <mat-option [value]="sex">{{ sexLabels[sex] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Health plan</mat-label>
+      <mat-select formControlName="healthPlan">
+        @for (plan of healthPlans; track plan) {
+          <mat-option [value]="plan">{{ healthPlanLabels[plan] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>Ward</mat-label>
+      <mat-select formControlName="ward">
+        @for (ward of wards; track ward) {
+          <mat-option [value]="ward">{{ wardLabels[ward] }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<!-- pristine - when editing, Save stays off until something is changed -->
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Cancel</button>
+  <button mat-flat-button [disabled]="form.invalid || form.pristine" (click)="savePatient()">Save</button>
+</mat-dialog-actions>

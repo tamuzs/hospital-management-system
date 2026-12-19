@@ -13,9 +13,20 @@
 </mat-card>
 }
 
+<!-- Shown only once the patient is loaded (patient signal isn't null); "as patient" names the value for this block. -->
 @if (patient(); as patient) {
-<h1>{{ patient.firstName }} {{ patient.lastName }}</h1>
-<p class="subtitle">{{ wardLabels[patient.ward] }}</p>
+<div class="header">
+  <div>
+    <h1>{{ patient.firstName }} {{ patient.lastName }}</h1>
+    <p class="subtitle">{{ wardLabels[patient.ward] }}</p>
+  </div>
+  @if (canManagePatient()) {
+  <div>
+    <button mat-icon-button matTooltip="Edit personal info" (click)="openEditPatientDialog()"><mat-icon>edit</mat-icon></button>
+    <button mat-icon-button matTooltip="Delete patient" (click)="confirmDeletePatient()"><mat-icon>delete</mat-icon></button>
+  </div>
+  }
+</div>
 
 <div class="grid">
   <mat-card>
@@ -28,6 +39,8 @@
         <dd>{{ patient.nationalId }}</dd>
         <dt>Sex</dt>
         <dd>{{ sexLabels[patient.sex] }}</dd>
+        <dt>Birth date</dt>
+        <dd>{{ patient.birthDate | date: 'dd/MM/yyyy' }}</dd>
         <dt>Age</dt>
         <dd>{{ patient.age }}</dd>
         <dt>Health plan</dt>
@@ -66,7 +79,7 @@
   <mat-card-header><mat-card-title>Diagnosis & medications</mat-card-title></mat-card-header>
   <mat-card-content>
     <div class="diagnosis-row">
-      <p class="diagnosis">{{ patient.diagnosis }}</p>
+      <p class="diagnosis">{{ patient.diagnosis ?? 'Not yet diagnosed' }}</p>
       @if (canChangeDiagnosis()) {
       <button mat-stroked-button (click)="openChangeDiagnosisDialog()">Change diagnosis</button>
       }

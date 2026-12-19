@@ -1,9 +1,14 @@
-<h1>Patients</h1>
+<div class="header">
+  <h1>Patients</h1>
+  @if (canAddPatient()) {
+    <button mat-flat-button (click)="openAddPatientDialog()">Add patient</button>
+  }
+</div>
 
 <!-- The long message only shows on the first load; afterwards the saved list stays visible while it refreshes. -->
 @if (loading()) {
   <mat-progress-bar mode="indeterminate" />
-  @if (groups().length === 0) {
+  @if (wardGroupedPatientList().length === 0) {
     <p class="hint">Loading patients, this can take a few seconds…</p>
   }
 }
@@ -18,7 +23,7 @@
 }
 
 <mat-accordion multi>
-  @for (group of groups(); track group.ward) {
+  @for (group of wardGroupedPatientList(); track group.ward) {
     <mat-expansion-panel>
       <mat-expansion-panel-header>
         <mat-panel-title>{{ wardLabels[group.ward] }} ({{ group.patients.length }})</mat-panel-title>
@@ -27,7 +32,7 @@
         @for (patient of group.patients; track patient.id) {
           <a mat-list-item [routerLink]="['/patients', patient.id]">
             <span matListItemTitle>{{ patient.firstName }} {{ patient.lastName }}</span>
-            <span matListItemLine>ID: {{ patient.id }} · {{ patient.diagnosis }}</span>
+            <span matListItemLine>ID: {{ patient.id }} · {{ patient.diagnosis ?? 'Not yet diagnosed' }}</span>
             <span matListItemLine>Last vitals: {{ patient.lastVitalsAt ? (patient.lastVitalsAt | date: 'dd/MM HH:mm') : 'none' }}</span>
           </a>
         } @empty {

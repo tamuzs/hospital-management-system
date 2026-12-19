@@ -10,21 +10,31 @@ export interface PatientListItem {
   firstName: string;
   lastName: string;
   ward: Ward;
-  diagnosis: string;
+  diagnosis: string | null;
   lastVitalsAt: string | null;
 }
 
-export interface PatientDetail {
-  id: number;
+export interface NewPatientPersonalInfo {
   nationalId: string;
   firstName: string;
   lastName: string;
   sex: Sex;
   birthDate: string;
-  age: number;
   healthPlan: HealthPlan;
   ward: Ward;
-  diagnosis: string;
+}
+
+// Sent when editing: only the fields the user changed (Partial = every field optional).
+export type UpdatePatientPersonalInfo = Partial<NewPatientPersonalInfo>;
+
+// Returned after from db, the saved info + the age, which changes if the birth date did.
+export interface PatientPersonalInfo extends NewPatientPersonalInfo {
+  age: number;
+}
+
+export interface PatientDetail extends PatientPersonalInfo {
+  id: number;
+  diagnosis: string | null;
   medications: Medication[];
   latestVitals: Vitals | null;
   timeline: TimelineEvent[];

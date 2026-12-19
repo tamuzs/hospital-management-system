@@ -23,7 +23,7 @@ class Patient(Base):
     birth_date: Mapped[date]
     health_plan: Mapped[HealthPlan] = mapped_column(Enum(HealthPlan))
     ward: Mapped[Ward] = mapped_column(Enum(Ward))
-    diagnosis: Mapped[str] = mapped_column(String)
+    diagnosis: Mapped[str | None] = mapped_column(String)
 
     # order_by: newest prescription first (ids only grow, so a higher id = added later);
     # without it the DB returns rows in no fixed order.

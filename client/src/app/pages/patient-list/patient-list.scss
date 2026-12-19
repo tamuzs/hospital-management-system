@@ -5,6 +5,12 @@
   padding: 16px;
 }
 
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
 .hint {
   color: var(--mat-sys-on-surface-variant);
 }
