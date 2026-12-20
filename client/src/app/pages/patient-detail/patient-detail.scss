@@ -14,6 +14,8 @@
 
 h1 {
   margin: 0;
+  // A long name wraps to more lines; without this the lines overlap.
+  line-height: 1.2;
 }
 
 .header {
@@ -69,7 +71,9 @@ dd {
 
 .diagnosis {
   margin: 4px 0 0;
+  font-size: 13px;
   font-weight: 500;
+  color: var(--mat-sys-on-surface-variant);
 }
 
 
