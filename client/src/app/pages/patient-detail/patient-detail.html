@@ -124,7 +124,7 @@
 <mat-card>
   <mat-card-header><mat-card-title>Timeline</mat-card-title></mat-card-header>
   <mat-card-content>
-    <mat-list class="scroll">
+    <mat-list class="scroll timeline">
       @for (event of patient.timeline; track event.id) {
       <mat-list-item>
         <span matListItemTitle>{{ event.description }}</span>
