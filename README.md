@@ -23,7 +23,41 @@ A small internal hospital system: staff log in, see patients grouped by ward, op
 
 ## Screenshots
 
-> Screenshots will be added after the final UI polish.
+**Login:** pick a staff member; each shows their role.
+
+![Login](docs/screenshots/login.png)
+
+**Patient list, loading:** the list endpoint is slow on purpose (3 s), so the first load shows a progress bar and a message.
+
+![Patient list loading](docs/screenshots/patient-list-loading.png)
+
+**Patient list:** patients grouped by ward, each with name, patient ID, national ID, diagnosis and last vitals time.
+
+![Patient list](docs/screenshots/patient-list.png)
+
+**Patient page (doctor):** personal info, latest vitals, diagnosis and medications, with the actions the role allows.
+
+![Patient page](docs/screenshots/patient-page-doctor.png)
+
+**Timeline:** every action on the patient, newest first, with who did it and when.
+
+![Timeline](docs/screenshots/patient-timeline.png)
+
+**Add vitals (doctor or nurse):**
+
+![Add vitals](docs/screenshots/vitals-dialog.png)
+
+**Change diagnosis (doctor only):**
+
+![Change diagnosis](docs/screenshots/diagnosis-dialog.png)
+
+**Patient page (secretary):** edit and delete the patient; no clinical actions.
+
+![Patient page as secretary](docs/screenshots/patient-page-secretary.png)
+
+**Add patient (secretary):** with an optional initial diagnosis.
+
+![Add patient](docs/screenshots/add-patient-dialog.png)
 
 ## Setup and run
 
