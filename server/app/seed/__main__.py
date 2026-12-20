@@ -98,7 +98,7 @@ def build_patient(data: dict, doctor: Staff, nurse: Staff, secretary: Staff, now
             # The list is oldest first, so after the loop this holds the latest dose.
             medication.last_given_at = given_at
 
-    add_vitals(patient, data["vitals"][1], nurse, now - timedelta(hours=2))
+    add_vitals(patient, data["vitals"][1], nurse, now - timedelta(hours=data["last_vitals_hours_ago"]))
     return patient
 
 

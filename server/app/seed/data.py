@@ -12,6 +12,7 @@ STAFF = [
 ]
 
 # "medications": each medication with the hours ago it was given, oldest first ([] = not given yet).
+# "last_vitals_hours_ago": when the latest vitals were taken, so the list shows different times.
 PATIENTS = [
     {
         "national_id": "031245678",
@@ -25,6 +26,7 @@ PATIENTS = [
         "medications": {"Aspirin": [30, 18, 6], "Nitroglycerin": [6]},
         "vitals": [(96, 150, 95, 37.0), (84, 135, 85, 36.8)],
         "admitted_hours_ago": 50,
+        "last_vitals_hours_ago": 2,
         "initial_diagnosis": "Chest pain, suspected acute coronary syndrome",
     },
     {
@@ -39,6 +41,7 @@ PATIENTS = [
         "medications": {"Ibuprofen": [18, 6]},
         "vitals": [(88, 125, 80, 36.9), (76, 118, 76, 36.7)],
         "admitted_hours_ago": 44,
+        "last_vitals_hours_ago": 1,
     },
     {
         "national_id": "012398457",
@@ -52,6 +55,7 @@ PATIENTS = [
         "medications": {"Salbutamol": [18, 6], "Prednisone": [6]},
         "vitals": [(110, 140, 90, 37.4), (92, 130, 84, 37.0)],
         "admitted_hours_ago": 75,
+        "last_vitals_hours_ago": 4,
     },
     {
         "national_id": "039874512",
@@ -65,6 +69,7 @@ PATIENTS = [
         "medications": {"IV Saline": [6]},
         "vitals": [(104, 100, 65, 37.8), (86, 112, 72, 37.1)],
         "admitted_hours_ago": 47,
+        "last_vitals_hours_ago": 3,
     },
     {
         "national_id": "009876543",
@@ -78,6 +83,7 @@ PATIENTS = [
         "medications": {"Meropenem": [30, 18, 6], "Norepinephrine": []},
         "vitals": [(122, 88, 52, 39.2), (108, 98, 60, 38.4)],
         "admitted_hours_ago": 122,
+        "last_vitals_hours_ago": 1,
         "initial_diagnosis": "Suspected sepsis, source unknown",
     },
     {
@@ -92,6 +98,7 @@ PATIENTS = [
         "medications": {"Propofol": [18, 6], "Heparin": [18, 6]},
         "vitals": [(98, 110, 70, 37.6), (90, 115, 72, 37.3)],
         "admitted_hours_ago": 98,
+        "last_vitals_hours_ago": 2,
     },
     {
         "national_id": "025431876",
@@ -105,6 +112,7 @@ PATIENTS = [
         "medications": {"Amiodarone": [6]},
         "vitals": [(64, 105, 68, 35.9), (70, 112, 70, 36.4)],
         "admitted_hours_ago": 71,
+        "last_vitals_hours_ago": 5,
         "transferred_from": Ward.ER,
     },
     {
@@ -119,6 +127,7 @@ PATIENTS = [
         "medications": {"Insulin": [30, 18, 6], "Potassium chloride": [18, 6]},
         "vitals": [(118, 108, 66, 37.2), (96, 116, 74, 36.9)],
         "admitted_hours_ago": 80,
+        "last_vitals_hours_ago": 3,
     },
     {
         "national_id": "345678912",
@@ -132,6 +141,7 @@ PATIENTS = [
         "medications": {"Paracetamol": [18, 6]},
         "vitals": [(132, 95, 60, 38.3), (118, 98, 62, 37.6)],
         "admitted_hours_ago": 66,
+        "last_vitals_hours_ago": 6,
         "initial_diagnosis": "Fever and cough, suspected pneumonia",
     },
     {
@@ -146,6 +156,7 @@ PATIENTS = [
         "medications": {"Ceftriaxone": []},
         "vitals": [(110, 105, 65, 38.1), (102, 102, 64, 37.5)],
         "admitted_hours_ago": 45,
+        "last_vitals_hours_ago": 2,
         "transferred_from": Ward.ER,
     },
     {
@@ -160,6 +171,7 @@ PATIENTS = [
         "medications": {"Ibuprofen": [6]},
         "vitals": [(140, 92, 58, 39.0), (120, 95, 60, 37.8)],
         "admitted_hours_ago": 52,
+        "last_vitals_hours_ago": 4,
     },
     {
         "national_id": "327894561",
@@ -173,5 +185,6 @@ PATIENTS = [
         "medications": {"Insulin": [18, 6]},
         "vitals": [(96, 108, 68, 37.0), (90, 110, 70, 36.8)],
         "admitted_hours_ago": 93,
+        "last_vitals_hours_ago": 7,
     },
 ]
