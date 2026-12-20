@@ -86,7 +86,8 @@ and `uvicorn` (start the API).
 Useful commands:
 
 ```bash
-# Reset to fresh demo data (deletes everything, then seeds again)
+# Reset to fresh demo data (deletes everything, then seeds again).
+# `docker compose up --build` won't do this: its seed step is skipped when the database already has data.
 docker compose exec server python -m app.seed --reset
 
 # Stop and delete the database so the next `up` starts with a new database
