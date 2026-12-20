@@ -1,0 +1,15 @@
+<mat-card>
+  <mat-card-header><mat-card-title>Timeline</mat-card-title></mat-card-header>
+  <mat-card-content>
+    <mat-list class="scroll timeline">
+      @for (event of timelineEvents(); track event.id) {
+      <mat-list-item>
+        <span matListItemTitle>{{ event.description }}</span>
+        <span matListItemLine>{{ event.createdAt | date: 'dd/MM HH:mm' }} · {{ event.staffUsername }}</span>
+      </mat-list-item>
+      } @empty {
+      <p>No events yet.</p>
+      }
+    </mat-list>
+  </mat-card-content>
+</mat-card>

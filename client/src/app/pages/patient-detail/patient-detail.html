@@ -29,111 +29,21 @@
 </div>
 
 <div class="grid">
-  <mat-card>
-    <mat-card-header><mat-card-title>Personal info</mat-card-title></mat-card-header>
-    <mat-card-content>
-      <dl>
-        <dt>Patient ID</dt>
-        <dd>{{ patient.id }}</dd>
-        <dt>National ID</dt>
-        <dd>{{ patient.nationalId }}</dd>
-        <dt>Sex</dt>
-        <dd>{{ sexLabels[patient.sex] }}</dd>
-        <dt>Birth date</dt>
-        <dd>{{ patient.birthDate | date: 'dd/MM/yyyy' }}</dd>
-        <dt>Age</dt>
-        <dd>{{ patient.age }}</dd>
-        <dt>Health plan</dt>
-        <dd>{{ healthPlanLabels[patient.healthPlan] }}</dd>
-      </dl>
-    </mat-card-content>
-  </mat-card>
-
-  <mat-card>
-    <mat-card-header>
-      <mat-card-title>Latest vitals</mat-card-title>
-      @if (canAddVitals()) {
-      <button mat-button class="action" (click)="openVitalsDialog()"><mat-icon>monitor_heart</mat-icon>Add vitals</button>
-      }
-    </mat-card-header>
-    <mat-card-content>
-      @if (patient.latestVitals; as vitals) {
-      <dl>
-        <dt>Heart rate</dt>
-        <dd>{{ vitals.heartRate }} bpm</dd>
-        <dt>Blood pressure</dt>
-        <dd>{{ vitals.bpSystolic }}/{{ vitals.bpDiastolic }} mmHg</dd>
-        <dt>Temperature</dt>
-        <dd>{{ vitals.temperature }} °C</dd>
-        <dt>Recorded</dt>
-        <dd>{{ vitals.recordedAt | date: 'dd/MM HH:mm' }}</dd>
-      </dl>
-      } @else {
-      <p>No vitals recorded yet.</p>
-      }
-    </mat-card-content>
-  </mat-card>
+  <app-personal-info-card [patient]="patient" />
+  <app-vitals-card [latestVitals]="patient.latestVitals" [canAddVitals]="canAddVitals()" (addVitals)="openVitalsDialog()" />
 </div>
 
-<mat-card>
-  <mat-card-header><mat-card-title>Diagnosis & medications</mat-card-title></mat-card-header>
-  <mat-card-content>
-    <div class="section-header">
-      <h3>Diagnosis</h3>
-      @if (canChangeDiagnosis()) {
-      <button mat-button class="action" (click)="openChangeDiagnosisDialog()"><mat-icon>edit</mat-icon>Change</button>
-      }
-    </div>
-    <p class="diagnosis">{{ patient.diagnosis ?? 'Not yet diagnosed' }}</p>
-    <div class="section-header medications">
-      <h3>Medications</h3>
-      @if (canPrescribe()) {
-      <button mat-button class="action" (click)="openPrescribeDialog()"><mat-icon>add</mat-icon>Prescribe</button>
-      }
-    </div>
-    <mat-list class="scroll medication-list">
-      @for (medication of patient.medications; track medication.id) {
-      <mat-list-item>
-        @if (canMarkGiven()) {
-        <!-- The button sits in a wrapper: on the button itself, the list's styles squash it -->
-        <div matListItemIcon class="mark-given">
-          <button
-            mat-icon-button
-            matTooltip="Mark given"
-            aria-label="Mark given"
-            [class.given]="justGivenMedicationId() === medication.id"
-            [class.never-given]="!medication.lastGivenAt"
-            (click)="confirmMedicationGiven(medication)"
-          >
-            <mat-icon>check</mat-icon>
-          </button>
-        </div>
-        }
-        <span matListItemTitle>{{ medication.name }}</span>
-        <span matListItemLine>{{
-          medication.lastGivenAt ? 'Last given: ' + (medication.lastGivenAt | date: 'dd/MM HH:mm') : 'Not given yet'
-        }}</span>
-      </mat-list-item>
-      } @empty {
-      <p>No medications.</p>
-      }
-    </mat-list>
-  </mat-card-content>
-</mat-card>
+<app-diagnosis-medications-card
+  [diagnosis]="patient.diagnosis"
+  [medications]="patient.medications"
+  [justGivenMedicationId]="justGivenMedicationId()"
+  [canChangeDiagnosis]="canChangeDiagnosis()"
+  [canPrescribe]="canPrescribe()"
+  [canMarkGiven]="canMarkGiven()"
+  (changeDiagnosis)="openChangeDiagnosisDialog()"
+  (prescribe)="openPrescribeDialog()"
+  (markGiven)="confirmMedicationGiven($event)"
+/>
 
-<mat-card>
-  <mat-card-header><mat-card-title>Timeline</mat-card-title></mat-card-header>
-  <mat-card-content>
-    <mat-list class="scroll timeline">
-      @for (event of patient.timeline; track event.id) {
-      <mat-list-item>
-        <span matListItemTitle>{{ event.description }}</span>
-        <span matListItemLine>{{ event.createdAt | date: 'dd/MM HH:mm' }} · {{ event.staffUsername }}</span>
-      </mat-list-item>
-      } @empty {
-      <p>No events yet.</p>
-      }
-    </mat-list>
-  </mat-card-content>
-</mat-card>
+<app-timeline-card [timelineEvents]="patient.timeline" />
 }

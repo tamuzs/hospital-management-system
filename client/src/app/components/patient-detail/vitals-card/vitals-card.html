@@ -1,0 +1,24 @@
+<mat-card>
+  <mat-card-header>
+    <mat-card-title>Latest vitals</mat-card-title>
+    @if (canAddVitals()) {
+    <button mat-button class="action" (click)="addVitals.emit()"><mat-icon>monitor_heart</mat-icon>Add vitals</button>
+    }
+  </mat-card-header>
+  <mat-card-content>
+    @if (latestVitals(); as vitals) {
+    <dl>
+      <dt>Heart rate</dt>
+      <dd>{{ vitals.heartRate }} bpm</dd>
+      <dt>Blood pressure</dt>
+      <dd>{{ vitals.bpSystolic }}/{{ vitals.bpDiastolic }} mmHg</dd>
+      <dt>Temperature</dt>
+      <dd>{{ vitals.temperature }} °C</dd>
+      <dt>Recorded</dt>
+      <dd>{{ vitals.recordedAt | date: 'dd/MM HH:mm' }}</dd>
+    </dl>
+    } @else {
+    <p>No vitals recorded yet.</p>
+    }
+  </mat-card-content>
+</mat-card>

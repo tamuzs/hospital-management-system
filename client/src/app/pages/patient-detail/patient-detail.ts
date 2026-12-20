@@ -1,10 +1,8 @@
-import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
-import { MatListModule } from '@angular/material/list';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -12,12 +10,14 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { ConfirmDialog, ConfirmDialogData } from '../../components/common/confirm-dialog/confirm-dialog';
 import { DiagnosisDialog } from '../../components/diagnosis-dialog/diagnosis-dialog';
+import { DiagnosisMedicationsCard } from '../../components/patient-detail/diagnosis-medications-card/diagnosis-medications-card';
 import { PatientFormDialog } from '../../components/patient-form-dialog/patient-form-dialog';
+import { PersonalInfoCard } from '../../components/patient-detail/personal-info-card/personal-info-card';
 import { PrescribeDialog } from '../../components/prescribe-dialog/prescribe-dialog';
+import { TimelineCard } from '../../components/patient-detail/timeline-card/timeline-card';
+import { VitalsCard } from '../../components/patient-detail/vitals-card/vitals-card';
 import { VitalsDialog } from '../../components/vitals-dialog/vitals-dialog';
-import { HEALTH_PLAN_LABELS } from '../../enums/health-plan';
 import { Role } from '../../enums/role';
-import { SEX_LABELS } from '../../enums/sex';
 import { WARD_LABELS } from '../../enums/ward';
 import { Medication, NewMedication } from '../../models/medication';
 import { PatientDetail, DiagnosisChange, PersonalInfoChanges } from '../../models/patient';
@@ -29,7 +29,18 @@ import { PatientService } from '../../services/patient.service';
 import { VitalsService } from '../../services/vitals.service';
 
 @Component({
-  imports: [DatePipe, RouterLink, MatButtonModule, MatCardModule, MatIconModule, MatListModule, MatProgressBarModule, MatTooltipModule],
+  imports: [
+    RouterLink,
+    MatButtonModule,
+    MatCardModule,
+    MatIconModule,
+    MatProgressBarModule,
+    MatTooltipModule,
+    PersonalInfoCard,
+    VitalsCard,
+    DiagnosisMedicationsCard,
+    TimelineCard,
+  ],
   templateUrl: './patient-detail.html',
   styleUrl: './patient-detail.scss',
 })
@@ -46,8 +57,6 @@ export class PatientDetailPage {
 
   // The template only sees this class's members, not the file's imports, so constants it uses are put here.
   protected readonly wardLabels = WARD_LABELS;
-  protected readonly sexLabels = SEX_LABELS;
-  protected readonly healthPlanLabels = HEALTH_PLAN_LABELS;
   protected patient = signal<PatientDetail | null>(null);
   protected loading = signal(false);
   protected error = signal('');

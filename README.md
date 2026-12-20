@@ -165,7 +165,7 @@ server/app/
 ```
 client/src/app/
 ├── pages/         routed screens: login, patient list, patient page
-├── components/    dialogs: patient form, vitals, prescribe, diagnosis, and a shared confirm dialog
+├── components/    all the pages inner components
 ├── services/      one per server area: auth, patients, vitals, medications (HTTP calls + shared state)
 ├── models/        TypeScript types matching the API
 ├── enums/         roles, wards and their display labels
