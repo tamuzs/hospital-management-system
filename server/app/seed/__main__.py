@@ -57,14 +57,14 @@ def build_patient(data: dict, doctor: Staff, nurse: Staff, secretary: Staff, now
     )
 
     admitted_ward = data.get("transferred_from", data["ward"])
+    first_diagnosis = data.get("initial_diagnosis", data["diagnosis"])
     add_event(
         patient,
         TimelineEventType.ADMITTED,
-        f"Admitted to {WARD_LABELS[admitted_ward]}",
+        f"Admitted to {WARD_LABELS[admitted_ward]}: {first_diagnosis}",
         secretary,
         admitted_at,
     )
-    first_diagnosis = data.get("initial_diagnosis", data["diagnosis"])
     add_event(
         patient,
         TimelineEventType.VISIT,

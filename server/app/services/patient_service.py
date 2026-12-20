@@ -11,7 +11,7 @@ from app.enums.ward import WARD_LABELS, Ward
 from app.models import Patient, TimelineEvent
 from app.repositories.patient_repository import PatientRepository
 from app.schemas.patient import (
-    NewPatientDTO,
+    NewPatientWithDiagnosisDTO,
     PatientDetailDTO,
     PatientListItemDTO,
     ReturnedPatientInfoDTO,
@@ -107,16 +107,20 @@ class PatientService:
             timeline_event=TimelineEventDTO.parse_to_dto(timeline_event, staff.username),
         )
 
-    def create_patient(self, data: NewPatientDTO, staff: StaffTokenDTO) -> PatientListItemDTO:
+    def create_patient(self, data: NewPatientWithDiagnosisDTO, staff: StaffTokenDTO) -> PatientListItemDTO:
         if self.repository.get_by_national_id(data.national_id) is not None:
             raise DuplicateNationalIdError(data.national_id)
 
         # Take DTO data and parse to sqlAlchemy to put in DB
         patient = Patient(**data.model_dump())
+        description = f"Admitted to {WARD_LABELS[data.ward]}"
+        # adds what diagnosis the patient was admitted with
+        if data.diagnosis:
+            description += f": {data.diagnosis}"
         patient.timeline_events.append(
             TimelineEvent(
                 type=TimelineEventType.ADMITTED,
-                description=f"Admitted to {WARD_LABELS[data.ward]}",
+                description=description,
                 staff_id=staff.id,
             )
         )
@@ -139,7 +143,7 @@ class PatientService:
             first_name=patient.first_name,
             last_name=patient.last_name,
             ward=patient.ward,
-            diagnosis=None,
+            diagnosis=patient.diagnosis,
             last_vitals_at=None,
         )
 

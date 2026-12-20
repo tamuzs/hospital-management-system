@@ -14,7 +14,7 @@ from app.core.errors import (
 from app.enums.role import Role
 from app.repositories.patient_repository import PatientRepository
 from app.schemas.patient import (
-    NewPatientDTO,
+    NewPatientWithDiagnosisDTO,
     PatientDetailDTO,
     PatientListItemDTO,
     ReturnedPatientInfoDTO,
@@ -86,7 +86,7 @@ def change_diagnosis(
 
 @router.post("", response_model=PatientListItemDTO, status_code=status.HTTP_201_CREATED)
 def create_patient(
-    data: NewPatientDTO,
+    data: NewPatientWithDiagnosisDTO,
     staff: StaffTokenDTO = Depends(require_role(Role.SECRETARY)),
     service: PatientService = Depends(get_patient_service),
 ) -> PatientListItemDTO:

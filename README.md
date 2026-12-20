@@ -175,7 +175,8 @@ A real login flow isn't the point of the assignment, so login is a staff dropdow
 | Add / edit / delete patient | | | ✅ |
 
 Editing a patient's personal info isn't in the assignment's role table; it's given to the secretary,
-who also adds and deletes patients.
+who also adds and deletes patients. The secretary can enter an initial diagnosis when adding a patient
+(what they were admitted with); after that, only a doctor changes the diagnosis.
 
 ## API usage
 
@@ -199,7 +200,7 @@ Request and response bodies are JSON, with camelCase field names.
 | GET | `/api/staff` | no token needed | staff list for the login dropdown |
 | GET | `/api/patients` | any role | patients grouped by ward (**3 s delay on purpose**) |
 | GET | `/api/patients/{id}` | any role | patient page: info, diagnosis, medications, latest vitals, timeline |
-| POST | `/api/patients` | secretary | add a patient |
+| POST | `/api/patients` | secretary | add a patient, with an optional initial diagnosis |
 | PATCH | `/api/patients/{id}` | secretary | update personal info (send only changed fields) |
 | DELETE | `/api/patients/{id}` | secretary | delete a patient and all their data |
 | PATCH | `/api/patients/{id}/diagnosis` | doctor | change the diagnosis |

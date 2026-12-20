@@ -5,12 +5,14 @@ import { MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 
+import { notBlank } from '../../utils/validators';
+
 @Component({
   imports: [ReactiveFormsModule, MatButtonModule, MatDialogModule, MatFormFieldModule, MatInputModule],
   templateUrl: './diagnosis-dialog.html',
 })
 export class DiagnosisDialog {
   protected form = inject(FormBuilder).nonNullable.group({
-    diagnosis: ['', [Validators.required, Validators.maxLength(500)]],
+    diagnosis: ['', [Validators.required, notBlank, Validators.maxLength(500)]],
   });
 }

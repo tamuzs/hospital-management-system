@@ -13,7 +13,7 @@ import { timeout } from 'rxjs';
 import { PatientFormDialog } from '../../components/patient-form-dialog/patient-form-dialog';
 import { Role } from '../../enums/role';
 import { WARD_LABELS } from '../../enums/ward';
-import { NewPatientPersonalInfo } from '../../models/patient';
+import { NewPatient } from '../../models/patient';
 import { AuthService } from '../../services/auth.service';
 import { PatientService } from '../../services/patient.service';
 
@@ -61,7 +61,7 @@ export class PatientList {
     this.dialog
       .open(PatientFormDialog)
       .afterClosed()
-      .subscribe((data: NewPatientPersonalInfo | undefined) => {
+      .subscribe((data: NewPatient | undefined) => {
         if (!data) {
           return;
         }

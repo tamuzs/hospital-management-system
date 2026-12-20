@@ -31,6 +31,7 @@ def birth_date_not_in_future(value: date) -> date:
 NationalId = Annotated[str, Field(pattern=r"^\d{9}$")]
 Name = Annotated[str, Field(min_length=1, max_length=50)]
 BirthDate = Annotated[date, AfterValidator(birth_date_not_in_future)]
+Diagnosis = Annotated[str, Field(min_length=1, max_length=500)]
 
 
 class NewPatientDTO(CamelModel):
@@ -41,6 +42,11 @@ class NewPatientDTO(CamelModel):
     birth_date: BirthDate
     health_plan: HealthPlan
     ward: Ward
+
+
+# Only on add; after that the diagnosis changes only through the doctor's endpoint.
+class NewPatientWithDiagnosisDTO(NewPatientDTO):
+    diagnosis: Diagnosis | None = None
 
 
 # PATCH body: only the fields the user changed are sent; the others stay None and aren't touched.
@@ -72,4 +78,4 @@ class PatientDetailDTO(ReturnedPatientInfoDTO):
 
 
 class UpdateDiagnosisDTO(CamelModel):
-    diagnosis: str = Field(min_length=1, max_length=500)
+    diagnosis: Diagnosis

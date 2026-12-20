@@ -24,6 +24,11 @@ export interface NewPatientPersonalInfo {
   ward: Ward;
 }
 
+// Sent when adding: the personal info plus what the patient was admitted with (null = not yet diagnosed).
+export interface NewPatient extends NewPatientPersonalInfo {
+  diagnosis: string | null;
+}
+
 // Sent when editing: only the fields the user changed (Partial = every field optional).
 export type UpdatePatientPersonalInfo = Partial<NewPatientPersonalInfo>;
 

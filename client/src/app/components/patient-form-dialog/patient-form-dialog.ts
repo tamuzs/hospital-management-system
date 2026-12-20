@@ -10,6 +10,7 @@ import { HEALTH_PLAN_LABELS, HealthPlan } from '../../enums/health-plan';
 import { SEX_LABELS, Sex } from '../../enums/sex';
 import { WARD_LABELS, Ward } from '../../enums/ward';
 import { NewPatientPersonalInfo } from '../../models/patient';
+import { notBlank } from '../../utils/validators';
 
 const today = new Date().toISOString().slice(0, 10);
 
@@ -37,8 +38,8 @@ export class PatientFormDialog {
   protected readonly today = today;
 
   protected form = inject(FormBuilder).group({
-    firstName: [this.patient?.firstName ?? '', [Validators.required, Validators.maxLength(50)]],
-    lastName: [this.patient?.lastName ?? '', [Validators.required, Validators.maxLength(50)]],
+    firstName: [this.patient?.firstName ?? '', [Validators.required, notBlank, Validators.maxLength(50)]],
+    lastName: [this.patient?.lastName ?? '', [Validators.required, notBlank, Validators.maxLength(50)]],
     nationalId: [this.patient?.nationalId ?? '', [Validators.required, Validators.pattern(/^\d{9}$/)]],
     sex: [this.patient?.sex ?? (null as Sex | null), Validators.required],
     birthDate: [this.patient?.birthDate ?? '', [Validators.required, notInFuture]],
@@ -46,13 +47,17 @@ export class PatientFormDialog {
     ward: [this.patient?.ward ?? (null as Ward | null), Validators.required],
   });
 
+  // Only shown when adding: after that, the diagnosis is changed by a doctor, not in this form.
+  protected initialDiagnosis = inject(FormBuilder).control('', Validators.maxLength(500));
+
   // Adding: closes with the values every field. Editing: only the fields that differ from the patient's current info,
   // so the PATCH updates just those (nothing changed = closes like Cancel).
   protected savePatient(): void {
-    const values = this.form.getRawValue();
+    const raw = this.form.getRawValue();
+    const values = { ...raw, firstName: raw.firstName?.trim(), lastName: raw.lastName?.trim() };
     const patient = this.patient;
     if (!patient) {
-      this.dialogRef.close(values);
+      this.dialogRef.close({ ...values, diagnosis: this.initialDiagnosis.value?.trim() || null });
       return;
     }
     //turns the object into an array so we can filter and keep only the changed fields.
