@@ -10,6 +10,7 @@ import { notBlank } from '../../utils/validators';
 @Component({
   imports: [ReactiveFormsModule, MatButtonModule, MatDialogModule, MatFormFieldModule, MatInputModule],
   templateUrl: './diagnosis-dialog.html',
+  styles: 'mat-form-field { width: 100%; }',
 })
 export class DiagnosisDialog {
   protected form = inject(FormBuilder).nonNullable.group({

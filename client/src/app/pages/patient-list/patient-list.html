@@ -1,7 +1,7 @@
 <div class="header">
   <h1>Patients</h1>
   @if (canAddPatient()) {
-    <button mat-flat-button (click)="openAddPatientDialog()">Add patient</button>
+    <button mat-flat-button (click)="openAddPatientDialog()"><mat-icon>add</mat-icon>Add patient</button>
   }
 </div>
 
@@ -31,9 +31,14 @@
       <mat-nav-list>
         @for (patient of group.patients; track patient.id) {
           <a mat-list-item [routerLink]="['/patients', patient.id]">
-            <span matListItemTitle>{{ patient.lastName }}, {{ patient.firstName }}</span>
-            <span matListItemLine>ID: {{ patient.id }} · {{ patient.diagnosis ?? 'Not yet diagnosed' }}</span>
-            <span matListItemLine>Last vitals: {{ patient.lastVitalsAt ? (patient.lastVitalsAt | date: 'dd/MM HH:mm') : 'none' }}</span>
+            <span matListItemTitle class="name">{{ patient.lastName }}, {{ patient.firstName }}</span>
+            <span matListItemLine class="id">Patient ID {{ patient.id }} · National ID {{ patient.nationalId }}</span>
+            <span matListItemLine>{{ patient.diagnosis ?? 'Not yet diagnosed' }}</span>
+            <span matListItemMeta class="vitals" matTooltip="Last vitals">
+              <mat-icon class="heart">favorite</mat-icon>
+              {{ patient.lastVitalsAt ? (patient.lastVitalsAt | date: 'dd/MM HH:mm') : 'No vitals' }}
+              <mat-icon>chevron_right</mat-icon>
+            </span>
           </a>
         } @empty {
           <p class="hint">No patients in this ward.</p>

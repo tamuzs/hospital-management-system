@@ -40,6 +40,7 @@ class PatientService:
         for patient, last_vitals_at in self.repository.list_with_last_vitals():
             item = PatientListItemDTO(
                 id=patient.id,
+                national_id=patient.national_id,
                 first_name=patient.first_name,
                 last_name=patient.last_name,
                 ward=patient.ward,
@@ -140,6 +141,7 @@ class PatientService:
         )
         return PatientListItemDTO(
             id=patient.id,
+            national_id=patient.national_id,
             first_name=patient.first_name,
             last_name=patient.last_name,
             ward=patient.ward,

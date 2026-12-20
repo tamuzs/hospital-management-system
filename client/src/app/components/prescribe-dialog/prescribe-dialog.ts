@@ -10,6 +10,7 @@ import { notBlank } from '../../utils/validators';
 @Component({
   imports: [ReactiveFormsModule, MatButtonModule, MatDialogModule, MatFormFieldModule, MatInputModule],
   templateUrl: './prescribe-dialog.html',
+  styles: 'mat-form-field { width: 100%; }',
 })
 // Free-text medication name for now; a fixed drug catalog (table or enum) to pick from could replace it later.
 export class PrescribeDialog {

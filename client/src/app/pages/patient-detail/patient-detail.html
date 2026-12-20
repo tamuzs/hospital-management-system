@@ -50,7 +50,12 @@
   </mat-card>
 
   <mat-card>
-    <mat-card-header><mat-card-title>Latest vitals</mat-card-title></mat-card-header>
+    <mat-card-header>
+      <mat-card-title>Latest vitals</mat-card-title>
+      @if (canAddVitals()) {
+      <button mat-button class="action" (click)="openVitalsDialog()"><mat-icon>monitor_heart</mat-icon>Add vitals</button>
+      }
+    </mat-card-header>
     <mat-card-content>
       @if (patient.latestVitals; as vitals) {
       <dl>
@@ -67,45 +72,53 @@
       <p>No vitals recorded yet.</p>
       }
     </mat-card-content>
-    @if (canAddVitals()) {
-    <mat-card-actions>
-      <button mat-stroked-button (click)="openVitalsDialog()">Update vitals</button>
-    </mat-card-actions>
-    }
   </mat-card>
 </div>
 
 <mat-card>
   <mat-card-header><mat-card-title>Diagnosis & medications</mat-card-title></mat-card-header>
   <mat-card-content>
-    <div class="diagnosis-row">
-      <p class="diagnosis">{{ patient.diagnosis ?? 'Not yet diagnosed' }}</p>
+    <div class="section-header">
+      <h3>Diagnosis</h3>
       @if (canChangeDiagnosis()) {
-      <button mat-stroked-button (click)="openChangeDiagnosisDialog()">Change diagnosis</button>
+      <button mat-button class="action" (click)="openChangeDiagnosisDialog()"><mat-icon>edit</mat-icon>Change</button>
       }
     </div>
-    <mat-list class="scroll">
+    <p class="diagnosis">{{ patient.diagnosis ?? 'Not yet diagnosed' }}</p>
+    <div class="section-header medications">
+      <h3>Medications</h3>
+      @if (canPrescribe()) {
+      <button mat-button class="action" (click)="openPrescribeDialog()"><mat-icon>add</mat-icon>Prescribe</button>
+      }
+    </div>
+    <mat-list class="scroll medication-list">
       @for (medication of patient.medications; track medication.id) {
       <mat-list-item>
-        <span matListItemTitle>{{ medication.name }}</span>
-        <span matListItemLine>
-          {{ medication.lastGivenAt ? 'Last given: ' + (medication.lastGivenAt | date: 'dd/MM HH:mm') : 'Not given yet'
-          }}
-        </span>
         @if (canMarkGiven()) {
-        <button mat-button matListItemMeta (click)="confirmMedicationGiven(medication)">Mark given</button>
+        <!-- The button sits in a wrapper: on the button itself, the list's styles squash it -->
+        <div matListItemIcon class="mark-given">
+          <button
+            mat-icon-button
+            matTooltip="Mark given"
+            aria-label="Mark given"
+            [class.given]="justGivenMedicationId() === medication.id"
+            [class.never-given]="!medication.lastGivenAt"
+            (click)="confirmMedicationGiven(medication)"
+          >
+            <mat-icon>check</mat-icon>
+          </button>
+        </div>
         }
+        <span matListItemTitle>{{ medication.name }}</span>
+        <span matListItemLine>{{
+          medication.lastGivenAt ? 'Last given: ' + (medication.lastGivenAt | date: 'dd/MM HH:mm') : 'Not given yet'
+        }}</span>
       </mat-list-item>
       } @empty {
       <p>No medications.</p>
       }
     </mat-list>
   </mat-card-content>
-  @if (canPrescribe()) {
-  <mat-card-actions>
-    <button mat-stroked-button (click)="openPrescribeDialog()">Prescribe medication</button>
-  </mat-card-actions>
-  }
 </mat-card>
 
 <mat-card>

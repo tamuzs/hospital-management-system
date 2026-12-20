@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 import { Router } from '@angular/router';
 
@@ -8,7 +9,7 @@ import { Staff } from '../../models/staff';
 import { AuthService } from '../../services/auth.service';
 
 @Component({
-  imports: [MatButtonModule, MatCardModule, MatSelectModule],
+  imports: [MatButtonModule, MatCardModule, MatIconModule, MatSelectModule],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })

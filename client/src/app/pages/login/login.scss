@@ -1,8 +1,56 @@
 :host {
   display: block;
   max-width: 400px;
-  margin: 48px auto;
+  margin: 64px auto;
   padding: 16px;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 24px;
+  text-align: center;
+
+  h1 {
+    margin: 12px 0 4px;
+    font: var(--mat-sys-headline-small);
+    font-weight: 600;
+  }
+
+  p {
+    margin: 0;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+.logo {
+  display: flex;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--app-teal);
+  color: white;
+
+  mat-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 32px;
+  }
+}
+
+mat-card-actions {
+  padding: 0 16px 16px;
+}
+
+.login {
+  width: 100%;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
 
 mat-form-field {

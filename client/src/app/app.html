@@ -1,9 +1,19 @@
 <mat-toolbar>
-  <a routerLink="/" class="title">Hospital Management System</a>
+  <a routerLink="/" class="brand">
+    <span class="logo"><mat-icon>local_hospital</mat-icon></span>
+    Hospital Management System
+  </a>
   <span class="spacer"></span>
   @if (authService.currentStaff(); as staff) {
-    <span>{{ staff.username }} ({{ staff.role }})</span>
-    <button mat-button (click)="logout()">Log out</button>
+    <div class="user">
+      <span class="avatar">{{ initials(staff.username) }}</span>
+      <span>{{ staff.username }}</span>
+      <!-- each role has its own badge colour -->
+      <span class="role" [class]="'role-' + staff.role">{{ staff.role }}</span>
+    </div>
+    <button mat-icon-button class="logout" (click)="logout()" aria-label="Log out" matTooltip="Log out">
+      <mat-icon>logout</mat-icon>
+    </button>
   }
 </mat-toolbar>
 

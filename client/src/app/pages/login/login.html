@@ -1,3 +1,9 @@
+<div class="brand">
+  <span class="logo"><mat-icon>local_hospital</mat-icon></span>
+  <h1>Hospital Management System</h1>
+  <p>Sign in to see your patients</p>
+</div>
+
 <mat-card>
   <mat-card-header>
     <mat-card-title>Log in</mat-card-title>
@@ -6,9 +12,17 @@
     <mat-form-field appearance="outline">
       <mat-label>Staff member</mat-label>
       <!-- [(value)] = two-way binding: choosing an option updates selectedUsername for you (like calling selectedUsername.set(...)), and changing selectedUsername updates the selected option -->
-      <mat-select [(value)]="selectedUsername">
+      <!-- panelClass: a class for the open option list (drawn outside this component); styled in styles.scss -->
+      <mat-select [(value)]="selectedUsername" panelClass="staff-options">
+        <!-- What the select field shows: just the username (by default it would be all the option's text include badge) -->
+        <mat-select-trigger>{{ selectedUsername() }}</mat-select-trigger>
         @for (staff of staffList(); track staff.id) {
-          <mat-option [value]="staff.username">{{ staff.username }} ({{ staff.role }})</mat-option>
+          <mat-option [value]="staff.username">
+            <span class="option">
+              {{ staff.username }}
+              <span class="role" [class]="'role-' + staff.role">{{ staff.role }}</span>
+            </span>
+          </mat-option>
         }
       </mat-select>
     </mat-form-field>
@@ -17,6 +31,6 @@
     }
   </mat-card-content>
   <mat-card-actions>
-    <button mat-flat-button [disabled]="!selectedUsername()" (click)="login()">Log in</button>
+    <button mat-flat-button class="login" [disabled]="!selectedUsername()" (click)="login()">Log in</button>
   </mat-card-actions>
 </mat-card>

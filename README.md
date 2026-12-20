@@ -55,7 +55,7 @@ Useful commands:
 # Reset to fresh demo data (deletes everything, then seeds again)
 docker compose exec server python -m app.seed --reset
 
-# Stop and delete the database so the next `up` starts with a new database 
+# Stop and delete the database so the next `up` starts with a new database
 docker compose down -v
 ```
 
@@ -130,12 +130,13 @@ server/app/
 ```
 client/src/app/
 ├── pages/         routed screens: login, patient list, patient page
-├── components/    components used by the pages: form, dialog, actions
+├── components/    dialogs: patient form, vitals, prescribe, diagnosis, and a shared confirm dialog
 ├── services/      one per server area: auth, patients, vitals, medications (HTTP calls + shared state)
 ├── models/        TypeScript types matching the API
 ├── enums/         roles, wards and their display labels
 ├── guards/        sends logged-out users to the login page
-└── interceptors/  adds the token to every request; logs out on 401
+├── interceptors/  adds the token to every request; logs out on 401
+└── utils/         shared utils
 ```
 
 **SOLID, where it fits:**
@@ -218,8 +219,8 @@ picking one, there are no passwords.
 
 1. Open http://localhost:4200 and log in as `nurse_joy`.
 2. The patient list loads (about 3 seconds). Open a ward and click a patient.
-3. **Update vitals** → the vitals card and the timeline update right away.
-4. Log in as `dr_house`: the patient page also offers **Change diagnosis** and **Prescribe medication**.
+3. **Add vitals** → the vitals card and the timeline update right away.
+4. Log in as `dr_house`: the patient page also offers **Change** (diagnosis) and **Prescribe**.
 5. Log in as `pam_beesly`: **Add patient** on the list, edit and delete on a patient's page, no clinical actions.
 
 ## Handling the slow patient list
@@ -328,6 +329,15 @@ erDiagram
 
 Every relationship is **one-to-many**: one patient has many medications, vitals and timeline events,
 and one staff member records many timeline events.
+
+**Why `id` and not the national ID as the patient's key:** the database gives each patient its own
+number, and the national ID is a normal column that must be unique.
+
+- **It can change:** a mistyped national ID can be fixed. Vitals, medications and timeline events point at
+  the patient's key, so with our own `id` the fix is one change in one row.
+- **It's private:** the key appears in URLs (`/patients/1`) and logs; a national ID shouldn't.
+
+Two patients still can't share a national ID: the column is unique, and the API returns `409` for a duplicate.
 
 ## Tests
 

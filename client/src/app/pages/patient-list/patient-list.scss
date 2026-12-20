@@ -22,3 +22,40 @@
 mat-nav-list {
   --mat-list-active-indicator-shape: 10px;
 }
+
+.mat-mdc-list-item {
+  margin-bottom: 4px;
+}
+
+.mat-mdc-list-item:hover {
+  background: #e0f2f1;
+}
+
+.name {
+  font-weight: 600;
+}
+
+.id {
+  font: var(--mat-sys-body-small);
+}
+
+.mat-mdc-list-item .vitals {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  align-self: center;
+  margin-top: 0;
+  margin-right: 8px;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+
+  mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+  }
+}
+
+.heart {
+  color: #e57373;
+}

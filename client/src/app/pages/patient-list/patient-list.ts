@@ -3,9 +3,11 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatExpansionModule } from '@angular/material/expansion';
+import { MatIconModule } from '@angular/material/icon';
 import { MatDialog } from '@angular/material/dialog';
 import { MatListModule } from '@angular/material/list';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { RouterLink } from '@angular/router';
 import { timeout } from 'rxjs';
@@ -21,7 +23,17 @@ import { PatientService } from '../../services/patient.service';
 const REQUEST_TIMEOUT_MS = 15000;
 
 @Component({
-  imports: [DatePipe, RouterLink, MatButtonModule, MatCardModule, MatExpansionModule, MatListModule, MatProgressBarModule],
+  imports: [
+    DatePipe,
+    RouterLink,
+    MatButtonModule,
+    MatCardModule,
+    MatExpansionModule,
+    MatIconModule,
+    MatListModule,
+    MatProgressBarModule,
+    MatTooltipModule,
+  ],
   templateUrl: './patient-list.html',
   styleUrl: './patient-list.scss',
 })

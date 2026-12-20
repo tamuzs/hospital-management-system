@@ -15,6 +15,7 @@ from app.schemas.vitals import VitalsDTO
 
 class PatientListItemDTO(CamelModel):
     id: int
+    national_id: str
     first_name: str
     last_name: str
     ward: Ward

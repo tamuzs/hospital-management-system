@@ -8,6 +8,7 @@ import { Vitals } from './vitals';
 // GET /patients: one row in the patient list.
 export interface PatientListItem {
   id: number;
+  nationalId: string;
   firstName: string;
   lastName: string;
   ward: Ward;

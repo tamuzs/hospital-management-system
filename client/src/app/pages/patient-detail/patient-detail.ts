@@ -51,6 +51,7 @@ export class PatientDetailPage {
   protected patient = signal<PatientDetail | null>(null);
   protected loading = signal(false);
   protected error = signal('');
+  protected justGivenMedicationId = signal<number | null>(null);
 
   // Buttons are shown only to roles the server allows (the server still checks every request).
   protected canAddVitals = computed(() => this.authService.hasRole(Role.DOCTOR, Role.NURSE));
@@ -137,6 +138,8 @@ export class PatientDetailPage {
               medications: this.patient()!.medications.map((m) => (m.id === item.id ? item : m)),
             });
             this.snackBar.open(`${medication.name} marked as given`, undefined, { duration: 3000 });
+            this.justGivenMedicationId.set(item.id);
+            setTimeout(() => this.justGivenMedicationId.set(null), 800);
           },
           error: () => this.snackBar.open('Could not mark the medication as given', undefined, { duration: 3000 }),
         });
