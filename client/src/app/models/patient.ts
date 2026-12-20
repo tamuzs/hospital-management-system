@@ -5,6 +5,7 @@ import { Medication } from './medication';
 import { TimelineEvent } from './timeline-event';
 import { Vitals } from './vitals';
 
+// GET /patients: one row in the patient list.
 export interface PatientListItem {
   id: number;
   firstName: string;
@@ -14,7 +15,8 @@ export interface PatientListItem {
   lastVitalsAt: string | null;
 }
 
-export interface NewPatientPersonalInfo {
+// The fields the secretary fills in, in the add and edit form.
+export interface PersonalInfo {
   nationalId: string;
   firstName: string;
   lastName: string;
@@ -24,20 +26,21 @@ export interface NewPatientPersonalInfo {
   ward: Ward;
 }
 
-// Sent when adding: the personal info plus what the patient was admitted with (null = not yet diagnosed).
-export interface NewPatient extends NewPatientPersonalInfo {
+// POST /patients: the personal info plus what the patient was admitted with (null = not yet diagnosed).
+export interface NewPatient extends PersonalInfo {
   diagnosis: string | null;
 }
 
-// Sent when editing: only the fields the user changed (Partial = every field optional).
-export type UpdatePatientPersonalInfo = Partial<NewPatientPersonalInfo>;
+// PATCH /patients/{id}: only the fields the user changed (Partial = every field optional).
+export type PersonalInfoChanges = Partial<PersonalInfo>;
 
-// Returned after from db, the saved info + the age, which changes if the birth date did.
-export interface PatientPersonalInfo extends NewPatientPersonalInfo {
+// PATCH /patients/{id} response: the saved info + the age, which changes if the birth date did.
+export interface SavedPersonalInfo extends PersonalInfo {
   age: number;
 }
 
-export interface PatientDetail extends PatientPersonalInfo {
+// GET /patients/{id}: everything on the patient page.
+export interface PatientDetail extends SavedPersonalInfo {
   id: number;
   diagnosis: string | null;
   medications: Medication[];
@@ -45,6 +48,7 @@ export interface PatientDetail extends PatientPersonalInfo {
   timeline: TimelineEvent[];
 }
 
-export interface UpdateDiagnosis {
+// PATCH /patients/{id}/diagnosis: the doctor's new diagnosis.
+export interface DiagnosisChange {
   diagnosis: string;
 }

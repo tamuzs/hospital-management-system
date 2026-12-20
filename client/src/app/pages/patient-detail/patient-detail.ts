@@ -20,7 +20,7 @@ import { Role } from '../../enums/role';
 import { SEX_LABELS } from '../../enums/sex';
 import { WARD_LABELS } from '../../enums/ward';
 import { Medication, NewMedication } from '../../models/medication';
-import { PatientDetail, UpdateDiagnosis, UpdatePatientPersonalInfo } from '../../models/patient';
+import { PatientDetail, DiagnosisChange, PersonalInfoChanges } from '../../models/patient';
 import { TimelineEvent } from '../../models/timeline-event';
 import { NewVitals } from '../../models/vitals';
 import { AuthService } from '../../services/auth.service';
@@ -147,7 +147,7 @@ export class PatientDetailPage {
     this.dialog
       .open(DiagnosisDialog)
       .afterClosed()
-      .subscribe((data: UpdateDiagnosis | undefined) => {
+      .subscribe((data: DiagnosisChange | undefined) => {
         if (!data) {
           return;
         }
@@ -165,7 +165,7 @@ export class PatientDetailPage {
     this.dialog
       .open(PatientFormDialog, { data: this.patient() })
       .afterClosed()
-      .subscribe((changes: UpdatePatientPersonalInfo | undefined) => {
+      .subscribe((changes: PersonalInfoChanges | undefined) => {
         if (!changes) {
           return;
         }

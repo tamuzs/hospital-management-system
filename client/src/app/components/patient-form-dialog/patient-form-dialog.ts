@@ -9,7 +9,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { HEALTH_PLAN_LABELS, HealthPlan } from '../../enums/health-plan';
 import { SEX_LABELS, Sex } from '../../enums/sex';
 import { WARD_LABELS, Ward } from '../../enums/ward';
-import { NewPatientPersonalInfo } from '../../models/patient';
+import { PersonalInfo } from '../../models/patient';
 import { notBlank } from '../../utils/validators';
 
 const today = new Date().toISOString().slice(0, 10);
@@ -26,7 +26,7 @@ function notInFuture(control: AbstractControl): ValidationErrors | null {
   styleUrl: './patient-form-dialog.scss',
 })
 export class PatientFormDialog {
-  protected patient = inject<NewPatientPersonalInfo | null>(MAT_DIALOG_DATA);
+  protected patient = inject<PersonalInfo | null>(MAT_DIALOG_DATA);
   private dialogRef = inject(MatDialogRef<PatientFormDialog>);
 
   protected readonly sexes = Object.values(Sex);
@@ -62,7 +62,7 @@ export class PatientFormDialog {
     }
     //turns the object into an array so we can filter and keep only the changed fields.
     const changes = Object.entries(values).filter(
-      ([field, value]) => value !== patient[field as keyof NewPatientPersonalInfo],
+      ([field, value]) => value !== patient[field as keyof PersonalInfo],
     );
     this.dialogRef.close(changes.length ? Object.fromEntries(changes) : undefined);
   }

@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 
-import { PatientDetail, NewPatient, PatientListItem, UpdateDiagnosis, PatientPersonalInfo, UpdatePatientPersonalInfo } from '../models/patient';
+import { PatientDetail, NewPatient, PatientListItem, DiagnosisChange, SavedPersonalInfo, PersonalInfoChanges } from '../models/patient';
 import { PatientActionResult } from '../models/patient-action-result';
 import { WardGroup } from '../models/ward-group';
 
@@ -21,16 +21,16 @@ export class PatientService {
     return this.http.get<PatientDetail>(`/api/patients/${id}`);
   }
 
-  changePatientDiagnosis(id: number, data: UpdateDiagnosis): Observable<PatientActionResult<UpdateDiagnosis>> {
-    return this.http.patch<PatientActionResult<UpdateDiagnosis>>(`/api/patients/${id}/diagnosis`, data);
+  changePatientDiagnosis(id: number, data: DiagnosisChange): Observable<PatientActionResult<DiagnosisChange>> {
+    return this.http.patch<PatientActionResult<DiagnosisChange>>(`/api/patients/${id}/diagnosis`, data);
   }
 
   addPatient(data: NewPatient): Observable<PatientListItem> {
     return this.http.post<PatientListItem>('/api/patients', data).pipe(tap((patient) => this.addToPatientListState(patient)));
   }
 
-  updatePatient(id: number, data: UpdatePatientPersonalInfo): Observable<PatientActionResult<PatientPersonalInfo>> {
-    return this.http.patch<PatientActionResult<PatientPersonalInfo>>(`/api/patients/${id}`, data).pipe(
+  updatePatient(id: number, data: PersonalInfoChanges): Observable<PatientActionResult<SavedPersonalInfo>> {
+    return this.http.patch<PatientActionResult<SavedPersonalInfo>>(`/api/patients/${id}`, data).pipe(
       tap(({ item }) => {
         const saved = this.wardGroupedPatientList().flatMap((group) => group.patients).find((patient) => patient.id === id);
         if (saved) {
