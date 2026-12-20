@@ -25,6 +25,8 @@ mat-nav-list {
 
 .mat-mdc-list-item {
   margin-bottom: 4px;
+  border-radius: 8px;
+  background: var(--app-page);
 }
 
 .mat-mdc-list-item:hover {

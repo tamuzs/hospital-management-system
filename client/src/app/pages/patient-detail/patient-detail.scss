@@ -56,7 +56,7 @@ dd {
 }
 
 .medication-list {
-  height: 240px;
+  max-height: 192px;
 }
 
 // Styled scrollbar stays visible (the default macOS one hides until you scroll), so it shows there is more.
@@ -147,6 +147,10 @@ mat-list-item .mark-given {
 
 .action {
   color: var(--app-teal);
+}
+
+mat-card-title {
+  font-weight: 600;
 }
 
 mat-card-header .action {
